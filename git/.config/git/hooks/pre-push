@@ -1,0 +1,34 @@
+#!/bin/sh
+# Set upstream tracking on pushed branches when tools like `gh stack` push with explicit refspecs (which bypasses push.autoSetupRemote).
+set -eu
+
+remote="$1"
+url="$2"
+
+# Buffer stdin so pushed refs can be inspected and forwarded to a repo-local hook.
+refs="$(cat)"
+
+# Only set upstream tracking when pushing to a configured remote (not a raw URL).
+if [ -n "$refs" ] && git remote get-url "$remote" >/dev/null 2>&1; then
+  printf '%s\n' "$refs" | while read -r local_ref _local_sha remote_ref _remote_sha; do
+    case "$local_ref:$remote_ref" in
+      refs/heads/*:refs/heads/*)
+        branch="${local_ref#refs/heads/}"
+        if ! git config --get "branch.$branch.remote" >/dev/null 2>&1; then
+          git config "branch.$branch.remote" "$remote"
+          git config "branch.$branch.merge" "$remote_ref"
+        fi
+        ;;
+    esac
+  done
+fi
+
+# Chain to a repo-local pre-push hook if present and distinct from this script.
+local_hook="$(git rev-parse --git-common-dir)/hooks/pre-push"
+if [ -x "$local_hook" ] && [ ! "$local_hook" -ef "$0" ]; then
+  if [ -n "$refs" ]; then
+    printf '%s\n' "$refs" | "$local_hook" "$remote" "$url"
+  else
+    "$local_hook" "$remote" "$url" </dev/null
+  fi
+fi
