@@ -207,5 +207,6 @@
 	"remote.SSH.useLocalServer": false,
 	"remote.SSH.remotePlatform": {
 		"ubuntu-desktop": "linux"
-	}
+	},
+	"git.autofetch": true
 }
