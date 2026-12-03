@@ -48,6 +48,9 @@ switch (uname)
     # karabiner cli
     fish_add_path /Library/Application\ Support/org.pqrs/Karabiner-Elements/bin
 
+    # oMLX cli shims
+    fish_add_path $HOME/.omlx/bin
+
     # utm
     alias utmctl "/Applications/UTM.app/Contents/MacOS/utmctl"
 
