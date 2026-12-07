@@ -11,11 +11,11 @@ description:
 Use these standards to keep code simple, readable, and consistent across languages and environments.
 
 Read local instructions, check tool settings, and look at nearby code first. Follow existing patterns and use these
-standards where no local rule applies. Keep changes small and focused. Use language and framework guidance only when
-the code uses those tools.
+standards where no local rule applies. Keep changes small and focused. Use language and framework guidance only when the
+code uses those tools.
 
-This skill works with or without Git or a project setup. For standalone code, follow the language's usual style and
-the intended runtime. Use version-control history when available; otherwise read the files directly. Do not create a
+This skill works with or without Git or a project setup. For standalone code, follow the language's usual style and the
+intended runtime. Use version-control history when available; otherwise read the files directly. Do not create a
 repository or add tool settings just to use this skill.
 
 Read the references relevant to the task before editing or reviewing its files:
@@ -24,16 +24,16 @@ Read the references relevant to the task before editing or reviewing its files:
 - Read [references/rest-api.md](references/rest-api.md) when designing, building, or reviewing backend REST APIs and
   their models, inputs, outputs, services, and stored data.
 - Read [references/typescript.md](references/typescript.md) for TypeScript, JavaScript, React, Tailwind, or CSS work.
-- Read each relevant reference when a change covers several languages or parts of the system. For other languages,
-  use the shared standards below and follow local rules.
+- Read each relevant reference when a change covers several languages or parts of the system. For other languages, use
+  the shared standards below and follow local rules.
 
 ## Naming
 
 Name things from general to specific, where this fits the project's naming rules:
 
 - Start with the broadest useful area or feature, then add the entity, action, state, or other details.
-- Give related names the same prefix so they sort together. For example, `document`,
-  `document_id`, and `document_sync_status`, or `DocumentSyncBatch` and `DocumentSyncBatchInput`.
+- Give related names the same prefix so they sort together. For example, `document`, `document_id`, and
+  `document_sync_status`, or `DocumentSyncBatch` and `DocumentSyncBatchInput`.
 - Use this pattern for files, directories, modules, types, variables, database objects, workflows, jobs, configuration,
   and infrastructure. Follow the language's rules for casing and separators.
 - Use the full name across module or system boundaries, or where a short name could be unclear. Drop repeated context
@@ -62,10 +62,10 @@ Name things from general to specific, where this fits the project's naming rules
 ## Shared Standards
 
 - Choose code and names that explain themselves, even if the names are longer.
-- Make function inputs and outputs easy to understand. Use types with named fields when the meaning of a tuple or
-  nested structure is unclear.
+- Make function inputs and outputs easy to understand. Use types with named fields when the meaning of a tuple or nested
+  structure is unclear.
 - Do not add explanatory comments unless asked or required by the project's rules.
 - Do not add `TODO` or `FIXME` comments unless explicitly asked.
-- Run the smallest set of checks that covers the change. Use existing formatters, linters, type checkers, and tests
-  when available. Find commands in the documentation and tool settings. For standalone code, use the available tools
-  and say what you could not check.
+- Run the smallest set of checks that covers the change. Use existing formatters, linters, type checkers, and tests when
+  available. Find commands in the documentation and tool settings. For standalone code, use the available tools and say
+  what you could not check.

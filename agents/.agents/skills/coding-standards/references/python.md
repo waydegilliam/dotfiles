@@ -19,8 +19,8 @@ code, use the intended Python version and follow nearby style, or standard Pytho
 - Make the return type explain the result without making readers inspect the function's code.
 - Keep simple types such as `list[str]` or `tuple[User, Organization]` inline. When a tuple or nested structure is hard
   to understand, use a type with clear field names.
-- Use a dataclass for internal data, an existing validation model when checking or serializing data, a `TypedDict`
-  when a dictionary is needed, or a `NamedTuple` when a tuple is needed. A type alias alone does not explain unnamed fields.
+- Use a dataclass for internal data, an existing validation model when checking or serializing data, a `TypedDict` when
+  a dictionary is needed, or a `NamedTuple` when a tuple is needed. A type alias alone does not explain unnamed fields.
 
 Avoid return types where readers must work out what each position means:
 
@@ -56,13 +56,13 @@ async def search(...) -> SearchPage: ...
 ## SQLAlchemy and Alembic
 
 - Prefer existing service or repository methods over writing custom queries.
-- Extend an existing service or repository method when the change is small and reusable. Write a custom query when
-  using the existing methods would require large or awkward changes.
+- Extend an existing service or repository method when the change is small and reusable. Write a custom query when using
+  the existing methods would require large or awkward changes.
 - Reuse the declarative base's configured type mappings. If `type_annotation_map` already handles an enum, declare
   `status: Mapped[MyStatus]` without repeating an explicit SQL type solely to map it.
 - Prefer cascading deletes when child records should be deleted with their parent and data retention rules allow it.
-- In projects where SQLAlchemy models define the schema, make schema changes in the models first and generate
-  migrations with Alembic autogeneration. Inspect and correct generated migrations before applying them.
-- Before generating a revision, check existing migration files and any available version-control history. Add changes
-  to an existing unapplied revision when the migration rules allow it. Keep revisions that have been applied or shared
+- In projects where SQLAlchemy models define the schema, make schema changes in the models first and generate migrations
+  with Alembic autogeneration. Inspect and correct generated migrations before applying them.
+- Before generating a revision, check existing migration files and any available version-control history. Add changes to
+  an existing unapplied revision when the migration rules allow it. Keep revisions that have been applied or shared
   unchanged, and follow the existing migration order and release process.

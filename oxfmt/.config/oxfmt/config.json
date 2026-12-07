@@ -47,6 +47,7 @@
 		"**/*.gen.*",
 		"**/*.generated.*",
 		"**/public/**",
+		"**/.config/mise/locks/**",
 		"**/package-lock.json",
 		"**/npm-shrinkwrap.json",
 		"**/pnpm-lock.yaml",
