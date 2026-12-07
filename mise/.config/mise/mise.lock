@@ -972,6 +972,12 @@ backend = "pipx:huggingface_hub"
 specifiers = ["2.4.0"]
 uv = { path = "locks/pipx-huggingface-hub/2.4.0", digest = "sha256:bee61e6816e44b59433f0a37c4fcbe158385f86f487687202d8702d06f2e33f0" }
 
+[[tools."pipx:ipython"]]
+version = "9.19.1"
+backend = "pipx:ipython"
+specifiers = ["9.19.1"]
+uv = { path = "locks/pipx-ipython/9.19.1", digest = "sha256:a74dceb97f86f3ab05297b6aaffccf3fb386ed374f92c1a2e550c9631e299209" }
+
 [[tools.pnpm]]
 version = "12.8.1"
 backend = "aqua:pnpm/pnpm"

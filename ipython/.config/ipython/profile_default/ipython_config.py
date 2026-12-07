@@ -1,4 +1,5 @@
-c = get_config()  # type: ignore
+# IPython injects get_config when it loads this file.
+c = get_config()  # type: ignore  # noqa: F821
 
 c.TerminalIPythonApp.display_banner = False
 c.InteractiveShell.autocall = 1
@@ -14,9 +15,4 @@ c.InteractiveShellApp.exec_lines = [
     """,
 ]
 c.TerminalInteractiveShell.editing_mode = "vi"
-c.AliasManager.user_aliases = [
-    ("c", "clear"),
-    ("la", "la"),
-    ("ll", "ll"),
-    ("lla", "lla"),
-]
+c.AliasManager.user_aliases = [("c", "clear"), ("la", "la"), ("ll", "ll"), ("lla", "lla")]

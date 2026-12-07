@@ -345,6 +345,17 @@ api.nvim_set_decoration_provider(M.NS, {
 	end,
 })
 
+--- Mark windows as needing a full repaint. Ephemeral decorations only draw when a window is redrawn,
+--- and `:redraw` skips windows whose contents haven't changed, so render state changes must invalidate them.
+---@param by_win? table<integer, WinRender>
+local function invalidate_windows(by_win)
+	for winid in pairs(by_win or {}) do
+		if api.nvim_win_is_valid(winid) then
+			api.nvim__redraw({ win = winid, valid = false })
+		end
+	end
+end
+
 --- Update the active window-scoped render state for the decoration provider.
 ---@param hint_state HintState
 ---@param opts JumpOptions
@@ -378,11 +389,16 @@ function M.set_render(hint_state, opts, params)
 		dim = params.dim ~= false,
 		cursor_win = api.nvim_get_current_win(),
 	}
+	invalidate_windows(by_win)
 end
 
 --- Clear the active render state so the decoration provider becomes a no-op.
 function M.clear_render()
+	local prev = active_render
 	active_render = nil
+	if prev then
+		invalidate_windows(prev.by_win)
+	end
 end
 
 --- Inspect the active render state (primarily for unit tests).
