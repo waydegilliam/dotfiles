@@ -5,7 +5,7 @@
 			"name": "oMLX",
 			"baseUrl": "http://127.0.0.1:8000/v1",
 			"api": "openai-completions",
-			"apiKey": "!jq -r .auth.api_key ~/.omlx/settings.json",
+			"apiKey": "!jq -er .auth.api_key ~/.omlx/settings.json",
 			"models": [
 				{
 					"id": "Inkling-2-Mini-oQ4e-mtp",
