@@ -197,7 +197,7 @@ end
 function _dotfiles_prompt_init -a prompt_file
     _dotfiles_prompt_cancel
     set -g _dotfiles_prompt_file $prompt_file
-    if not set -q _dotfiles_prompt_result_dir
+    if not set -q _dotfiles_prompt_result_dir; or not test -d "$_dotfiles_prompt_result_dir"
         set -g _dotfiles_prompt_result_dir (command mktemp -d -t dotfiles-prompt.XXXXXXXX)
     end
     set -g _dotfiles_prompt_generation 0
@@ -235,7 +235,9 @@ function _dotfiles_prompt_init -a prompt_file
 
     function _dotfiles_prompt_exit --on-event fish_exit
         _dotfiles_prompt_cancel
-        command rm -rf "$_dotfiles_prompt_result_dir"
+        if test -n "$_dotfiles_prompt_result_dir"; and test -d "$_dotfiles_prompt_result_dir"
+            command rm -rf -- "$_dotfiles_prompt_result_dir"
+        end
     end
 end
 

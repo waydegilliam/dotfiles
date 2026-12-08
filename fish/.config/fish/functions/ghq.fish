@@ -102,7 +102,7 @@ function __ghq_parse --argument-names spec
   set -l url
   set -l kind url
 
-  if set -l m (string match -r '^[A-Za-z][A-Za-z0-9+.-]*://(?:[^@/]+@)?([^/:]+)(?::\d+)?/(.+)$' -- $spec)
+  if set -l m (string match -r '^(?:https?|ssh|git)://(?:[^@/]+@)?([^/:]+)(?::\d+)?/(.+)$' -- $spec)
     set host $m[2]
     set repo_path $m[3]
     set url $spec
@@ -240,12 +240,11 @@ function __ghq_preview --argument-names dir
   test (count $readme) -gt 0; or return 0
   echo
 
-  set -l style $HOME/.config/glow/styles/github-light.json
-  if string match -q -i '*.md' -- $readme[1]; and command -q glow; and test -f $style
+  if string match -q -i '*.md' -- $readme[1]; and command -q glow
     set -l width $FZF_PREVIEW_COLUMNS
     test -n "$width"; or set width 80
     # glow waits on stdin whenever it is an open pipe, even with a file argument
-    glow -s $style -w $width $readme[1] </dev/null | head -n 100
+    glow -w $width $readme[1] </dev/null | head -n 100
   else if command -q bat
     bat --style=plain --color=always --line-range=:100 $readme[1]
   else
@@ -324,9 +323,9 @@ function __ghq_get
 
     # gh honours `gh config git_protocol` and wires up `upstream` on forks
     if test "$kind" = shorthand; and test "$host" = github.com; and command -q gh
-      gh repo clone $repo $dir
+      gh repo clone -- $repo $dir
     else
-      git clone $url $dir
+      git clone -- $url $dir
     end
 
     if test $status -eq 0

@@ -1,6 +1,6 @@
 function kpid --description "Kill process by PID"
     if count $argv > /dev/null
-        set pid $argv[1]
+        set -l pid $argv[1]
         if kill $pid 2>/dev/null
             echo "Killed process $pid"
         else
