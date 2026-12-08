@@ -1,0 +1,8 @@
+^/\.claude/(backups|plugins|projects|session-env|sessions|shell-snapshots|state)(/|$)
+\.DS_Store
+__pycache__
+.*\.pyc
+\.git
+.*\.swp
+.*~
+\.#.*
