@@ -106,6 +106,12 @@ enable("cssls", {
 
 enable("tailwindcss")
 
+enable("pkl", {
+	cmd = { "pkl-lsp" },
+	filetypes = { "pkl" },
+	root_markers = { "PklProject", ".git" },
+})
+
 -- Formatting is handled by the local `fmt` plugin
 enable("ruff")
 

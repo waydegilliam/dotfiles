@@ -84,3 +84,13 @@ vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
 		vim.bo.filetype = "json"
 	end,
 })
+
+-- Set pkl filetype for Pkl config and project files
+vim.api.nvim_create_augroup("PklFiletype", { clear = true })
+vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
+	group = "PklFiletype",
+	pattern = { "*.pkl", "*.pcf", "PklProject" },
+	callback = function()
+		vim.bo.filetype = "pkl"
+	end,
+})
