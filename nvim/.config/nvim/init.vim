@@ -49,6 +49,7 @@ packadd jump
 packadd osc52
 packadd github-light
 packadd fmt
+packadd glow
 
 " Load configs
 lua require("config.autocmd")
@@ -56,6 +57,7 @@ lua require("config.autocmd")
 " Load plugin configs (preserve order)
 lua require("config.plugins.lsp-config")
 lua require("config.plugins.fmt")
+lua require("config.plugins.glow")
 " lua require("config.plugins.ufo")
 lua require("config.plugins.nvim-tree")
 lua require("config.plugins.gitsigns")

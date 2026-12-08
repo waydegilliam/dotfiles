@@ -1,6 +1,6 @@
 local M = {}
 
-M.statusline_filetype_exclude = { "", "NvimTree", "help", "Trouble", "fzf" }
+M.statusline_filetype_exclude = { "", "NvimTree", "help", "Trouble", "fzf", "glow" }
 
 local function align(alignment)
 	if alignment == "right" then
