@@ -56,7 +56,7 @@
 		"react/rules-of-hooks": "error",
 		"react/exhaustive-deps": "error",
 		"react/only-export-components": [
-			"warn",
+			"error",
 			{
 				"allowExportNames": ["createFileRoute", "createRootRoute", "createRootRouteWithContext"]
 			}
@@ -156,25 +156,6 @@
 			"files": ["**/.config/**/*.ts", "**/vite.config.ts"],
 			"rules": {
 				"import/no-nodejs-modules": "off"
-			}
-		},
-		{
-			"files": ["**/services/webapp/**/*.tsx", "**/services/webapp/**/*.jsx"],
-			"rules": {
-				"sort-imports": "off",
-				"one-var": "off",
-				"sort-keys": "off",
-				"func-style": "off",
-				"no-magic-numbers": "off",
-				"import/prefer-default-export": "off",
-				"import/no-named-export": "off",
-				"typescript/prefer-readonly-parameter-types": "off",
-				"jsx-a11y/anchor-is-valid": [
-					"error",
-					{
-						"specialLink": ["to", "href"]
-					}
-				]
 			}
 		}
 	]

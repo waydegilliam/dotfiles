@@ -11,16 +11,9 @@
 		"groups": [
 			["side_effect_style", "style"],
 			["builtin", "external"],
-			"argos",
 			"internal",
 			["parent", "sibling", "index"],
 			"unknown"
-		],
-		"customGroups": [
-			{
-				"groupName": "argos",
-				"elementNamePattern": ["@argos/**"]
-			}
 		],
 		"internalPattern": ["@/"],
 		"newlinesBetween": true
