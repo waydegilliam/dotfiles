@@ -323,11 +323,6 @@
 		"command": "workbench.action.focusActiveEditorGroup",
 		"when": "panelFocus && mainEditorAreaVisible"
 	},
-	{
-		"key": "ctrl+space v",
-		"command": "workbench.action.terminal.split",
-		"when": "terminalFocus"
-	},
 	// Toggle Secondary sidebar
 	{
 		"key": "cmd+l",
@@ -337,11 +332,6 @@
 	{
 		"key": "cmd+l",
 		"command": "workbench.action.toggleAuxiliaryBar"
-	},
-	{
-		"key": "cmd+l",
-		"command": "chatgpt.addToThread",
-		"when": "editorTextFocus && editor.hasSelection"
 	},
 	{
 		"key": "cmd+shift+r",
