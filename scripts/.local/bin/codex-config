@@ -8,7 +8,6 @@
 import copy
 import difflib
 import os
-import stat
 import sys
 import tempfile
 import tomllib
@@ -153,17 +152,12 @@ def reconcile_file(seed_path: Path, target_path: Path, *, missing_only: bool = F
 
 def write_atomically(target_path: Path, content: str) -> None:
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    mode = (
-        stat.S_IMODE(target_path.stat().st_mode)
-        if target_path.exists() and not target_path.is_symlink()
-        else DEFAULT_FILE_MODE
-    )
     fd, tmp_name = tempfile.mkstemp(prefix=f".{target_path.name}.", dir=target_path.parent)
     tmp_path = Path(tmp_name)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(content)
-        tmp_path.chmod(mode)
+        tmp_path.chmod(DEFAULT_FILE_MODE)
         tmp_path.replace(target_path)
     except BaseException:
         tmp_path.unlink(missing_ok=True)

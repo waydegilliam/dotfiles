@@ -1,6 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
-# requires-python = "==3.15.0"
+# requires-python = ">=3.13"
 # dependencies = ["pydantic==2.14.1"]
 # ///
 
@@ -40,9 +40,9 @@ FORMAT_EXTENSIONS = JAVASCRIPT_EXTENSIONS | set(
 FORMAT_NAMES = {".babelrc", ".swcrc", ".prettierrc", ".eslintrc"}
 CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
 TOOLS = {
-    "oxlint": "npx --yes --package=oxlint --package=oxlint-tsgolint oxlint --format stylish",
-    "oxfmt": "npx --yes oxfmt",
-    "pyrefly": "uvx pyrefly check --min-severity warn --summary=none",
+    "oxlint": "oxlint --format stylish",
+    "oxfmt": "oxfmt",
+    "pyrefly": "pyrefly check --min-severity warn --summary=none",
 }
 
 
@@ -177,7 +177,6 @@ def find_config(directory: Path, root: Path, tool: str) -> Path:
         names = ["pyrefly.toml", "pyproject.toml"]
     else:
         names = [f".{tool}rc.json", f".{tool}rc.jsonc", f".config/{tool}/config.json", f".config/{tool}/config.jsonc"]
-        names.extend(f"{tool}.config.{extension}" for extension in ("ts", "mts", "cts", "js", "mjs", "cjs"))
     for parent in (directory, *directory.parents):
         for name in names:
             config = parent / name
@@ -185,15 +184,15 @@ def find_config(directory: Path, root: Path, tool: str) -> Path:
                 name != "pyproject.toml" or "pyrefly" in tomllib.loads(config.read_text()).get("tool", {})
             ):
                 return config
-        if tool != "pyrefly" and parent == root:
+        if parent == root:
             break
     return CONFIG_HOME / tool / ("pyrefly.toml" if tool == "pyrefly" else "config.json")
 
 
 def get_commands(paths: list[Path], cwd: Path, fix: bool) -> Iterator[QualityCommand]:
     python = [path for path in paths if path.suffix.lower() in PYTHON_EXTENSIONS]
-    yield QualityCommand(["uvx", "ruff", "format", "--quiet", "--force-exclude", *([] if fix else ["--check"])], python)
-    yield QualityCommand(["uvx", "ruff", "check", "--quiet", "--force-exclude", *(["--fix"] if fix else [])], python)
+    yield QualityCommand(["ruff", "format", "--quiet", "--force-exclude", *([] if fix else ["--check"])], python)
+    yield QualityCommand(["ruff", "check", "--quiet", "--force-exclude", *(["--fix"] if fix else [])], python)
     for tool, extensions in {
         "oxlint": JAVASCRIPT_EXTENSIONS,
         "oxfmt": FORMAT_EXTENSIONS,
@@ -237,8 +236,10 @@ def run_command(command: QualityCommand, cwd: Path, deadline: float) -> str | No
         return "Quality hook execution deadline exceeded."
     label = f"$ {shlex.join(command.args)}"
     environment = dict(os.environ, NO_COLOR="1", FORCE_COLOR="0", LC_ALL="C", UV_NO_PROGRESS="1", PYREFLY_LOG="warn")
-    if (cwd / ".venv/pyvenv.cfg").is_file():
-        environment["VIRTUAL_ENV"] = str(cwd / ".venv")
+    for venv_name in (".venv", "venv"):
+        if (cwd / venv_name / "pyvenv.cfg").is_file():
+            environment["VIRTUAL_ENV"] = str(cwd / venv_name)
+            break
     try:
         with (
             tempfile.TemporaryFile() as output,
