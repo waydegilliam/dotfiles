@@ -330,6 +330,14 @@ if ! "$MISE_BIN" exec -- gh extension list | grep -q "github/gh-stack[[:space:]]
   "$MISE_BIN" exec -- gh extension install github/gh-stack --pin "$GH_STACK_VERSION"
 fi
 
+# Install pkl-vscode extension from the mise-managed VSIX
+if is_desktop && command -v code &> /dev/null; then
+  pkl_vscode_version="$("$MISE_BIN" current github:apple/pkl-vscode)"
+  if ! NODE_NO_WARNINGS=1 code --list-extensions --show-versions | grep -qx "pkl.pkl-vscode@${pkl_vscode_version}"; then
+    NODE_NO_WARNINGS=1 code --install-extension "$("$MISE_BIN" where github:apple/pkl-vscode)/pkl-vscode.vsix" --force > /dev/null
+  fi
+fi
+
 # Disable go telemetry
 if "$MISE_BIN" exec -- which go &> /dev/null; then
   "$MISE_BIN" exec -- go telemetry off

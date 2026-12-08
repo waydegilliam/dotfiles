@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+
+exec mise exec -- java -jar "$(mise where github:apple/pkl-lsp)/pkl-lsp.jar" "$@"

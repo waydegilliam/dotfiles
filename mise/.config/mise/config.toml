@@ -14,11 +14,13 @@ fzf = "0.67.0"
 gh = "2.83.1"
 go = "1.25.5"
 glow = "2.1.2"
+java = "temurin-27.0.1.1+4"
 jq = "1.8.1"
 lazygit = "0.57.0"
 lua-language-server = "3.16.2"
 "aqua:neovim/neovim" = "0.12.6"
 node = "24.3.0"
+pkl = "0.33.1"
 pnpm = "12.8.1"
 rclone = "1.75.1"
 rg = "15.1.0"
@@ -39,6 +41,8 @@ python = "3.14.10"
 "npm:vim-language-server" = "2.3.1"
 "npm:vscode-langservers-extracted" = "4.10.0"
 "npm:@tailwindcss/language-server" = "0.16.0"
+"github:apple/pkl-lsp" = { version = "0.9.0", asset_pattern = "pkl-lsp-*.jar", format = "raw", bin = "pkl-lsp.jar" }
+"github:apple/pkl-vscode" = { version = "0.24.0", asset_pattern = "pkl-vscode-*.vsix", format = "raw", bin = "pkl-vscode.vsix" }
 
 [settings]
 experimental = true
