@@ -1,6 +1,6 @@
 # Personal Rex server, so sessions run as this user. setup.sh points the
 # host's Tailscale Serve at serve.sock, which makes the server reachable at this
-# machine's tailnet name, e.g. `rex -S ubuntu-desktop.tail333062.ts.net ls`.
+# machine's tailnet name, e.g. `rex -S <host>.tail<id>.ts.net ls`.
 
 [Unit]
 Description=Rex Server
