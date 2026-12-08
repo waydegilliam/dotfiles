@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 #
 # /// script
-# requires-python = "==3.13.13"
+# requires-python = ">=3.13"
 # dependencies = ["click==8.2.1", "rich==14.1.0"]
 # ///
 
@@ -126,6 +126,19 @@ def require_string(value: object, field: str) -> str:
     return value
 
 
+def warn_if_permissive(path: Path, label: str) -> None:
+    try:
+        mode = stat.S_IMODE(path.stat().st_mode)
+    except OSError:
+        return
+    if mode & 0o077:
+        console.print(
+            f"Warning: {label} ({path}) is accessible to group/others (mode {mode:04o}); run chmod 600.",
+            style="yellow",
+            markup=False,
+        )
+
+
 def load_config(path: Path) -> Config:
     try:
         with path.open("rb") as handle:
@@ -134,6 +147,7 @@ def load_config(path: Path) -> Config:
         raise BackupError(f"Missing config: {path}. Run 'backup --help' for setup and a config example.") from error
     except tomllib.TOMLDecodeError as error:
         raise BackupError(f"Invalid TOML in {path}: {error}") from error
+    warn_if_permissive(path, "backup config")
     if set(values) - {"drive", "icloud", "sftp", "staging_dir", "rclone_config"}:
         raise BackupError("Unknown configuration field. Use [drive], [icloud], and [sftp] destination sections.")
     destinations = {}
@@ -158,6 +172,13 @@ def load_config(path: Path) -> Config:
     timeout = icloud.get("upload_timeout_seconds", 3600)
     if type(timeout) is not int or timeout <= 0:
         raise BackupError("icloud.upload_timeout_seconds must be a positive integer.")
+    rclone_config = (
+        Path(require_string(values["rclone_config"], "rclone_config")).expanduser().resolve()
+        if "rclone_config" in values
+        else None
+    )
+    if rclone_config is not None:
+        warn_if_permissive(rclone_config, "rclone config")
     return Config(
         destinations=destinations,
         icloud_drive=Path(
@@ -173,9 +194,7 @@ def load_config(path: Path) -> Config:
         staging_dir=Path(require_string(values.get("staging_dir", tempfile.gettempdir()), "staging_dir"))
         .expanduser()
         .resolve(),
-        rclone_config=Path(require_string(values["rclone_config"], "rclone_config")).expanduser().resolve()
-        if "rclone_config" in values
-        else None,
+        rclone_config=rclone_config,
     )
 
 
@@ -184,10 +203,10 @@ def validate_folder(value: str) -> str:
         not value.strip()
         or value.startswith(("/", "~"))
         or any(part in (".", "..") for part in value.split("/"))
-        or any(character in value for character in (":", "\\", "\x00", "\n", "\r"))
+        or any(character in value for character in (":", "\\", "'", '"', "`", "$", ";", "\x00", "\n", "\r"))
     ):
         raise BackupError(
-            "Destination must be a relative folder such as project/component, without '..' or a remote prefix."
+            "Destination must be a relative folder such as project/component, without '..', quotes, or a remote prefix."
         )
     return str(PurePosixPath(value))
 
@@ -594,7 +613,7 @@ def render_results(results: list[DestinationResult]) -> None:
     "config_path",
     type=click.Path(path_type=Path),
     envvar="BACKUP_CONFIG",
-    default=lambda: Path(os.environ.get("XDG_CONFIG_HOME", str(Path.home() / ".config"))) / "backup/config.toml",
+    default=lambda: Path(os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")) / "backup/config.toml",
     show_default="$XDG_CONFIG_HOME/backup/config.toml or ~/.config/backup/config.toml",
     show_envvar=True,
     help="Private TOML configuration with drive, icloud, and sftp sections.",
@@ -707,7 +726,7 @@ def main(folder: str, config_path: Path, dry_run: bool, source: Path) -> None:
     finally:
         if workspace is not None:
             try:
-                directory = Path(os.environ.get("XDG_STATE_HOME", str(Path.home() / ".local/state"))) / "backup"
+                directory = Path(os.environ.get("XDG_STATE_HOME") or str(Path.home() / ".local/state")) / "backup"
                 directory.mkdir(parents=True, exist_ok=True, mode=0o700)
                 destination = directory / f"{workspace.name}.log"
                 shutil.copyfile(workspace / "run.log", destination)

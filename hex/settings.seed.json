@@ -1,0 +1,226 @@
+{
+	"avoid_bluetooth_microphone": true,
+	"cancel_hotkey": {
+		"keys": [
+			{
+				"code": 53,
+				"label": "Esc"
+			}
+		]
+	},
+	"capture": {
+		"bundle_days": 30,
+		"capsule_flow": "list",
+		"enabled": true,
+		"hotkey": {
+			"keys": [
+				{
+					"modifier": "option",
+					"side": "any"
+				},
+				{
+					"modifier": "shift",
+					"side": "any"
+				},
+				{
+					"code": 1,
+					"label": "S"
+				}
+			]
+		},
+		"media_days": 7,
+		"replay_hotkey": null,
+		"show_overlays_in_recordings": false,
+		"transcriber": "parakeet"
+	},
+	"chinese_script": "simplified",
+	"cjk_spacing": true,
+	"clean_up_what_i_say": true,
+	"dictation_hotkey": {
+		"keys": [
+			{
+				"modifier": "option",
+				"side": "any"
+			}
+		]
+	},
+	"dictation_processing": {
+		"default_mode": {
+			"applications": [],
+			"browser_hosts": [],
+			"name": "Global",
+			"post_processing": {
+				"deadline_seconds": 30,
+				"enabled": false,
+				"model": null,
+				"prompt": "Rewrite the transcript into clear, natural text while preserving the speaker's intended meaning.",
+				"variant": null
+			},
+			"replacements": [
+				{
+					"matched_phrase": ".files",
+					"output": "dotfiles"
+				},
+				{
+					"matched_phrase": "dot files",
+					"output": "dotfiles"
+				},
+				{
+					"matched_phrase": "my.files",
+					"output": "my dotfiles"
+				},
+				{
+					"matched_phrase": "our.files",
+					"output": "our dotfiles"
+				},
+				{
+					"matched_phrase": "the.files",
+					"output": "the dotfiles"
+				},
+				{
+					"matched_phrase": "hex.files",
+					"output": "hex dotfiles"
+				},
+				{
+					"matched_phrase": "doc string",
+					"output": "docstring"
+				},
+				{
+					"matched_phrase": "quarry",
+					"output": "query"
+				},
+				{
+					"matched_phrase": "Devon",
+					"output": "Devin"
+				},
+				{
+					"matched_phrase": "PG ?? E",
+					"output": "PG&E"
+				},
+				{
+					"matched_phrase": "PG and E",
+					"output": "PG&E"
+				}
+			],
+			"transformations": []
+		},
+		"modes": []
+	},
+	"double_tap_lock": true,
+	"double_tap_only": false,
+	"enable_on_launch": true,
+	"experimental": {
+		"hex_microphone": false,
+		"hex_microphone_comfort_noise": true,
+		"hex_microphone_mode": "muffled",
+		"hex_microphone_strength": 1.0
+	},
+	"extra_dictation_hotkeys": [],
+	"gnome_keyboard_shortcuts": false,
+	"history_retention": "week",
+	"indicator_position": "top",
+	"keyboard_model_switching": {
+		"enabled": false,
+		"mappings": {}
+	},
+	"learn_from_corrections": true,
+	"meetings": {
+		"calendar": {
+			"connected": false,
+			"excluded_calendars": [],
+			"lead_minutes": 1,
+			"remind": true
+		},
+		"default_policy": "ask",
+		"enabled": false,
+		"export": {
+			"descriptive_filenames": false,
+			"notes_file": false
+		},
+		"hotkey": null,
+		"live_chapters": true,
+		"recording_indicator_corner": "top_right",
+		"show_recording_indicator": true,
+		"speaker_names": true,
+		"stop_when_call_ends": false,
+		"summaries": "mac"
+	},
+	"model_switch_hotkey": null,
+	"model_switch_other": null,
+	"paste_last_hotkey": {
+		"keys": [
+			{
+				"modifier": "option",
+				"side": "any"
+			},
+			{
+				"modifier": "shift",
+				"side": "any"
+			},
+			{
+				"code": 9,
+				"label": "V"
+			}
+		]
+	},
+	"paste_with_shift": false,
+	"pause_browser_media": false,
+	"raw_dictation_hotkey": null,
+	"recording_audio_behavior": "do_nothing",
+	"recording_duck_volume": 0.2,
+	"release_microphone_while_idle": true,
+	"screen_vocabulary": true,
+	"screenshots": {
+		"export_size": "original",
+		"frame_rate": 30,
+		"hotkey": {
+			"keys": [
+				{
+					"modifier": "shift",
+					"side": "any"
+				},
+				{
+					"modifier": "command",
+					"side": "any"
+				},
+				{
+					"code": 21,
+					"label": "4"
+				}
+			]
+		},
+		"max_resolution": "original",
+		"quality": "high",
+		"record_hotkey": null,
+		"record_kind": "area",
+		"record_microphone": "default",
+		"record_system_audio": false,
+		"scale_to_1x": true
+	},
+	"second_dictation_hotkey": null,
+	"share_dictation_shortcut": false,
+	"shortcut_mode": "hold",
+	"show_dock_icon": true,
+	"sound_effect_volume": 0.5,
+	"sound_effects": true,
+	"sound_theme": "soft",
+	"terminal_paste_hotkey": null,
+	"transcription": {
+		"language": "en",
+		"model": "cohere_transcribe"
+	},
+	"transcription_device": "auto",
+	"typed_text_hotkey": null,
+	"typing_wpm": 40,
+	"ui_language": null,
+	"updates": {
+		"channel": null
+	},
+	"vocabulary": [
+		{
+			"sounds_like": ["dot files", ".files"],
+			"term": "dotfiles"
+		}
+	],
+	"vocabulary_boost": "normal"
+}

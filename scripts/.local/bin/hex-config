@@ -1,0 +1,202 @@
+#!/usr/bin/env -S uv run --script
+#
+# /// script
+# requires-python = ">=3.13"
+# dependencies = ["click==8.2.1"]
+# ///
+
+import copy
+import difflib
+import json
+import os
+import sys
+import tempfile
+from collections.abc import Mapping, MutableMapping
+from dataclasses import dataclass
+from pathlib import Path
+from typing import cast
+
+import click
+
+DEFAULT_FILE_MODE = 0o600
+DEFAULT_SEED_PATH = Path(__file__).resolve().parents[3] / "hex" / "settings.seed.json"
+DEFAULT_TARGET_PATH = Path.home() / "Library" / "Application Support" / "hex" / "settings.json"
+
+
+@dataclass(frozen=True)
+class ReconcileResult:
+    created: bool
+    detached_symlink: bool
+    added: int
+    updated: int
+    original_text: str
+    rendered_text: str
+
+    @property
+    def needs_write(self) -> bool:
+        return self.created or self.detached_symlink or bool(self.added or self.updated)
+
+
+def load_json_object(content: str, *, label: str) -> dict[str, object]:
+    try:
+        parsed: object = json.loads(content)
+    except json.JSONDecodeError as exc:
+        raise click.ClickException(f"Invalid JSON in {label}: {exc}") from exc
+    if not isinstance(parsed, dict):
+        raise click.ClickException(f"Expected top-level JSON object in {label}.")
+    return cast(dict[str, object], parsed)
+
+
+def count_leaves(mapping: Mapping[str, object]) -> int:
+    return sum(count_leaves(cast(Mapping[str, object], v)) if isinstance(v, Mapping) else 1 for v in mapping.values())
+
+
+def merge_objects(
+    target: MutableMapping[str, object], seed: Mapping[str, object], *, missing_only: bool
+) -> tuple[int, int]:
+    added = updated = 0
+    for key, seed_value in seed.items():
+        if key not in target:
+            target[key] = copy.deepcopy(seed_value)
+            added += 1
+            continue
+
+        target_value = target[key]
+        if isinstance(target_value, MutableMapping) and isinstance(seed_value, Mapping):
+            child_added, child_updated = merge_objects(
+                cast(MutableMapping[str, object], target_value),
+                cast(Mapping[str, object], seed_value),
+                missing_only=missing_only,
+            )
+            added += child_added
+            updated += child_updated
+            continue
+
+        if missing_only or (type(target_value) is type(seed_value) and target_value == seed_value):
+            continue
+
+        target[key] = copy.deepcopy(seed_value)
+        updated += 1
+
+    return added, updated
+
+
+def reconcile_file(seed_path: Path, target_path: Path, *, missing_only: bool = False) -> ReconcileResult:
+    if not seed_path.is_file():
+        raise click.ClickException(f"Seed config not found: {seed_path}")
+
+    seed_text = seed_path.read_text(encoding="utf-8")
+    seed_data = load_json_object(seed_text, label="seed config")
+    detached_symlink = target_path.is_symlink()
+
+    if not target_path.exists():
+        rendered = json.dumps(seed_data, indent=2, ensure_ascii=False) + "\n"
+        return ReconcileResult(
+            created=True,
+            detached_symlink=detached_symlink,
+            added=count_leaves(seed_data),
+            updated=0,
+            original_text="",
+            rendered_text=rendered,
+        )
+
+    if not target_path.is_file():
+        raise click.ClickException(f"Target path is not a regular file: {target_path}")
+
+    target_text = target_path.read_text(encoding="utf-8")
+    target_data = load_json_object(target_text, label="target config")
+    added, updated = merge_objects(target_data, seed_data, missing_only=missing_only)
+    rendered_text = json.dumps(target_data, indent=2, ensure_ascii=False) + "\n" if (added or updated) else target_text
+
+    return ReconcileResult(
+        created=False,
+        detached_symlink=detached_symlink,
+        added=added,
+        updated=updated,
+        original_text=target_text,
+        rendered_text=rendered_text,
+    )
+
+
+def write_atomically(target_path: Path, content: str) -> None:
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{target_path.name}.", dir=target_path.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(content)
+        tmp_path.chmod(DEFAULT_FILE_MODE)
+        tmp_path.replace(target_path)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def format_summary(result: ReconcileResult, target_path: Path, *, dry_run: bool) -> str:
+    if not result.needs_write:
+        return f"Already up to date: {target_path}"
+    if result.created:
+        verb = "Would create" if dry_run else "Created"
+        suffix = " (detaching broken symlink)" if result.detached_symlink else ""
+        return f"{verb} {target_path} ({result.added} keys){suffix}"
+    details = [
+        text
+        for cond, text in (
+            (result.added, f"{result.added} added"),
+            (result.updated, f"{result.updated} updated"),
+            (result.detached_symlink, "detached symlink"),
+        )
+        if cond
+    ]
+    verb = "Would update" if dry_run else "Updated"
+    return f"{verb} {target_path} ({', '.join(details)})"
+
+
+@click.command(help="Seed and reconcile Hex settings.json from the dotfiles seed without tracking secrets or UI state.")
+@click.option(
+    "--seed",
+    "seed_path",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_SEED_PATH,
+    show_default=True,
+    help="Path to the seed JSON file.",
+)
+@click.option(
+    "--target",
+    "target_path",
+    type=click.Path(path_type=Path),
+    default=DEFAULT_TARGET_PATH,
+    show_default=True,
+    help="Path to Hex settings.json.",
+)
+@click.option("--dry-run", "-n", is_flag=True, help="Preview changes without writing the target file.")
+@click.option("--check", is_flag=True, help="Exit with status 1 if target is missing, symlinked, or out of sync.")
+@click.option(
+    "--missing-only", is_flag=True, help="Only insert keys that are missing from target; keep existing managed values."
+)
+@click.option("--diff/--no-diff", "show_diff", default=True, show_default=True, help="Show unified diff of changes.")
+def main(seed_path: Path, target_path: Path, dry_run: bool, check: bool, missing_only: bool, show_diff: bool) -> None:
+    resolved_target = target_path.expanduser()
+    result = reconcile_file(seed_path.expanduser(), resolved_target, missing_only=missing_only)
+    click.echo(format_summary(result, resolved_target, dry_run=dry_run or check))
+
+    if show_diff and result.original_text != result.rendered_text:
+        diff_text = "".join(
+            difflib.unified_diff(
+                result.original_text.splitlines(keepends=True),
+                result.rendered_text.splitlines(keepends=True),
+                fromfile=f"a/{resolved_target.name}",
+                tofile=f"b/{resolved_target.name}",
+            )
+        )
+        if diff_text:
+            click.echo(diff_text, nl=False)
+
+    if check:
+        sys.exit(1 if result.needs_write else 0)
+    if not dry_run and result.needs_write:
+        write_atomically(resolved_target, result.rendered_text)
+
+
+if __name__ == "__main__":
+    main()

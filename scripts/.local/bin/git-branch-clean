@@ -1,21 +1,46 @@
 #!/usr/bin/env bash
 
+set -euo pipefail
+
 git fetch --prune
 
-gone_branches=$(git branch -vv | grep ': gone]' | grep -v '*' | awk '{print $1}')
+checked_out_branches=()
+while IFS= read -r line; do
+    if [[ "$line" == "branch refs/heads/"* ]]; then
+        checked_out_branches+=("${line#branch refs/heads/}")
+    fi
+done < <(git worktree list --porcelain)
 
-if [ -z "$gone_branches" ]; then
+is_checked_out() {
+    local candidate="$1"
+    local active
+    for active in "${checked_out_branches[@]}"; do
+        if [[ "$active" == "$candidate" ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+gone_branches=()
+while IFS=$'\t' read -r branch track; do
+    if [[ "$track" == "[gone]" ]] && ! is_checked_out "$branch"; then
+        gone_branches+=("$branch")
+    fi
+done < <(git for-each-ref --format='%(refname:short)	%(upstream:track)' refs/heads)
+
+if ((${#gone_branches[@]} == 0)); then
     echo "No branches to clean up."
     exit 0
 fi
 
 echo "Branches to delete:"
-echo "$gone_branches"
+printf '  %s\n' "${gone_branches[@]}"
 echo
 read -p "Delete these branches? (y/n): " -r response
 
 if [[ "$response" =~ ^[yY]$ ]]; then
-    echo "$gone_branches" | xargs git branch -D
+    git branch -D -- "${gone_branches[@]}"
 else
     echo "Cancelled."
 fi

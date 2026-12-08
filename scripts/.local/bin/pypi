@@ -1,26 +1,29 @@
 #!/usr/bin/env -S uv run --script
 #
 # /// script
-# requires-python = "==3.13.5"
+# requires-python = ">=3.13"
 # dependencies = ["click==8.2.1", "rich==14.1.0", "httpx==0.28.1"]
 # ///
 
-import codecs
+import re
 import sys
 from dataclasses import dataclass
 from datetime import datetime
 from itertools import chain
-from textwrap import dedent
+from typing import cast
+from urllib.parse import quote
 
 import click
 import httpx
 from rich.console import Console
 from rich.markdown import Markdown
+from rich.table import Table
 
+PACKAGE_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 console = Console()
 
 
-@dataclass
+@dataclass(frozen=True)
 class PackageInfo:
     name: str
     summary: str | None
@@ -28,72 +31,89 @@ class PackageInfo:
     requires_python: str | None
     author: str | None
     author_email: str | None
-    project_url: str
-    package_url: str
+    project_url: str | None
+    package_url: str | None
     last_release_at: datetime | None
 
-    def __repr__(self):
-        package_info_repr = f"""
-            [bold]Name:[/bold] {self.name}
-            [bold]Summary:[/bold] {self.summary}
-            [bold]Version:[/bold] {self.version}
-            [bold]Requires Python:[/bold] {self.requires_python}
-            [bold]Author:[/bold] {self.author}
-            [bold]Author Email:[/bold] {self.author_email}
-            [bold]Project URL:[/bold] {self.project_url}
-            [bold]Package URL:[/bold] {self.package_url}
-            [bold]Last Release At:[/bold] {self.last_release_at}
-        """
-        package_info_repr = dedent(package_info_repr).strip()
-
-        return package_info_repr
+    def to_table(self) -> Table:
+        table = Table(show_header=False, box=None, pad_edge=False)
+        table.add_column("Field", style="bold")
+        table.add_column("Value", overflow="fold")
+        rows = (
+            ("Name:", self.name),
+            ("Summary:", self.summary),
+            ("Version:", self.version),
+            ("Requires Python:", self.requires_python),
+            ("Author:", self.author),
+            ("Author Email:", self.author_email),
+            ("Project URL:", self.project_url),
+            ("Package URL:", self.package_url),
+            ("Last Release At:", self.last_release_at),
+        )
+        for label, value in rows:
+            table.add_row(label, str(value) if value is not None else "None")
+        return table
 
 
 @click.group()
-def pypi():
+def pypi() -> None:
     pass
 
 
 @pypi.command()
 @click.argument("package")
 @click.option("--with-description", "-d", is_flag=True)
-def check(package: str, with_description: bool):
-    response = httpx.get(f"https://pypi.org/pypi/{package}/json")
+def check(package: str, with_description: bool) -> None:
+    if not PACKAGE_NAME_RE.fullmatch(package):
+        raise click.ClickException(f"Invalid PyPI package name: {package}")
+
+    encoded = quote(package, safe="")
+    try:
+        response = httpx.get(f"https://pypi.org/pypi/{encoded}/json", timeout=10.0)
+    except httpx.HTTPError as exc:
+        raise click.ClickException(f"Request failed: {exc}") from exc
 
     if response.status_code == 404:
-        console.print(f"[[bold][red]Not Found[/red][/bold]] Package [bold]{package}[/bold] not found on PyPI")
-        return
-    elif response.status_code != 200:
-        console.print(f"[[bold][red]Request Failed[/red][/bold]] {response.status_code} {response.text}")
-        return sys.exit(1)
+        console.print(f"[Not Found] Package {package} not found on PyPI", style="bold red", markup=False)
+        sys.exit(1)
+    if response.status_code != 200:
+        console.print(f"[Request Failed] {response.status_code} {response.text}", style="bold red", markup=False)
+        sys.exit(1)
 
-    response_json = response.json()
+    response_json = cast(dict[str, object], response.json())
+    info = cast(dict[str, object], response_json["info"])
+    releases_map = cast(dict[str, list[dict[str, object]]], response_json["releases"])
 
-    release_groups = response_json["releases"].values()
-    releases = list(chain.from_iterable(release_groups))
-    releases_sorted = sorted(releases, key=lambda e: datetime.fromisoformat(e["upload_time"]), reverse=True)
+    releases = list(chain.from_iterable(releases_map.values()))
+    releases_sorted = sorted(
+        releases, key=lambda entry: datetime.fromisoformat(str(entry["upload_time"])), reverse=True
+    )
+    last_release_at = datetime.fromisoformat(str(releases_sorted[0]["upload_time"])) if releases_sorted else None
 
-    last_release_at = datetime.fromisoformat(releases_sorted[0]["upload_time"]) if releases_sorted else None
+    project_urls = info.get("project_urls")
+    fallback_url = (
+        next((str(v) for v in cast(dict[str, object], project_urls).values() if v), None)
+        if isinstance(project_urls, dict)
+        else None
+    )
 
     package_info = PackageInfo(
-        name=response_json["info"]["name"],
-        summary=response_json["info"]["summary"],
-        version=response_json["info"]["version"],
-        requires_python=response_json["info"]["requires_python"],
-        author=response_json["info"]["author"],
-        author_email=response_json["info"]["author_email"],
-        project_url=response_json["info"]["home_page"],
-        package_url=response_json["info"]["package_url"],
+        name=str(info["name"]),
+        summary=str(info["summary"]) if info.get("summary") is not None else None,
+        version=str(info["version"]),
+        requires_python=str(info["requires_python"]) if info.get("requires_python") is not None else None,
+        author=str(info["author"]) if info.get("author") is not None else None,
+        author_email=str(info["author_email"]) if info.get("author_email") is not None else None,
+        project_url=str(info["home_page"]) if info.get("home_page") else fallback_url,
+        package_url=str(info["package_url"]) if info.get("package_url") is not None else None,
         last_release_at=last_release_at,
     )
 
-    console.print(package_info.__repr__())
+    console.print(package_info.to_table(), markup=False)
 
-    if with_description:
-        description = codecs.decode(response_json["info"]["description"], "unicode_escape")
-        description_markdown = Markdown(description)
-        console.print(description_markdown)
+    if with_description and info.get("description"):
+        console.print(Markdown(str(info["description"])))
 
 
 if __name__ == "__main__":
-    pypi(sys.argv[1:])
+    pypi()

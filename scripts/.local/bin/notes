@@ -26,17 +26,22 @@ require_command() {
 }
 
 import_markdown() {
+    if [[ "$OSTYPE" != darwin* ]]; then
+        echo "notes: Apple Notes is only supported on macOS" >&2
+        exit 1
+    fi
+
     require_command pandoc
     require_command osascript
 
     html_file="$(mktemp "${TMPDIR:-/tmp}/mdnote.XXXXXX")"
-    trap 'rm -f "$html_file"' EXIT
+    trap 'rm -f -- "$html_file"' EXIT
 
     if [[ -t 0 ]]; then
         require_command pbpaste
-        pbpaste | pandoc --from=gfm --to=html >"$html_file"
+        pbpaste | pandoc --from=gfm-raw_html --to=html >"$html_file"
     else
-        pandoc --from=gfm --to=html >"$html_file"
+        pandoc --from=gfm-raw_html --to=html >"$html_file"
     fi
 
     osascript - "$html_file" <<'APPLESCRIPT'
@@ -68,6 +73,10 @@ command="${1:-open}"
 
 case "$command" in
     open)
+        if [[ "$OSTYPE" != darwin* ]]; then
+            echo "notes: Apple Notes is only supported on macOS" >&2
+            exit 1
+        fi
         open -a Notes
         ;;
     import)

@@ -1,3 +1,6 @@
 #!/usr/bin/env bash
 
-exec mise exec -- java -jar "$(mise where github:apple/pkl-lsp)/pkl-lsp.jar" "$@"
+set -euo pipefail
+
+jar="$(mise where github:apple/pkl-lsp)/pkl-lsp.jar"
+exec mise exec -- java -jar "$jar" "$@"
