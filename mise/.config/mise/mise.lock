@@ -2,6 +2,65 @@
 
 lockfile_version = 4
 
+[[tools.agy]]
+version = "1.5.25"
+backend = "aqua:google-antigravity/antigravity-cli"
+specifiers = ["1.5.25"]
+
+[tools.agy."platforms.linux-arm64"]
+checksum = "sha256:b0b2245872d8d1663d62567ecb8c58138c92597aca8ebaabcdfa30b03bfb9115"
+checksum_source = "mise-versions"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/835521304"
+
+[tools.agy."platforms.linux-arm64-musl"]
+checksum = "sha256:b0b2245872d8d1663d62567ecb8c58138c92597aca8ebaabcdfa30b03bfb9115"
+checksum_source = "mise-versions"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_linux_arm64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/835521304"
+
+[tools.agy."platforms.linux-x64"]
+checksum = "sha256:1b46028b579c9e14ddff352caa5d921a4e9c6bd81cdfa936ab4c48ec5c217210"
+checksum_source = "mise-versions"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/835521324"
+
+[tools.agy."platforms.linux-x64-baseline"]
+checksum = "sha256:1b46028b579c9e14ddff352caa5d921a4e9c6bd81cdfa936ab4c48ec5c217210"
+checksum_source = "mise-versions"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/835521324"
+
+[tools.agy."platforms.linux-x64-musl"]
+checksum = "sha256:1b46028b579c9e14ddff352caa5d921a4e9c6bd81cdfa936ab4c48ec5c217210"
+checksum_source = "mise-versions"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/835521324"
+
+[tools.agy."platforms.linux-x64-musl-baseline"]
+checksum = "sha256:1b46028b579c9e14ddff352caa5d921a4e9c6bd81cdfa936ab4c48ec5c217210"
+checksum_source = "mise-versions"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_linux_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/835521324"
+
+[tools.agy."platforms.macos-arm64"]
+checksum = "sha256:e9ed99d5c5fda4dd3e426382e1b4d89965f52bfedea5883f9539225cb3f408c7"
+checksum_source = "mise-versions"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_mac_arm64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/835521685"
+
+[tools.agy."platforms.macos-x64"]
+checksum = "sha256:bd2b65c41a0d5790f162de3b47b5769612d2919a264ef0115aa7eada95fe4782"
+checksum_source = "mise-versions"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_mac_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/835521315"
+
+[tools.agy."platforms.macos-x64-baseline"]
+checksum = "sha256:bd2b65c41a0d5790f162de3b47b5769612d2919a264ef0115aa7eada95fe4782"
+checksum_source = "mise-versions"
+url = "https://github.com/google-antigravity/antigravity-cli/releases/download/1.5.25/agy_cli_mac_x64.tar.gz"
+url_api = "https://api.github.com/repos/google-antigravity/antigravity-cli/releases/assets/835521315"
+
 [[tools."aqua:neovim/neovim"]]
 version = "0.12.6"
 backend = "aqua:neovim/neovim"
@@ -898,12 +957,6 @@ specifiers = ["1.86.0"]
 [tools."npm:oxlint".provenance]
 repository = "github.com/oxc-project/oxc"
 
-[[tools."npm:pyright"]]
-version = "1.1.414"
-aube = { path = "locks/npm-pyright/1.1.414", digest = "sha256:69cd62e5613c907964fbb78b05a85eb9d12a503285d716f6529144cc884cf656" }
-backend = "npm:pyright"
-specifiers = ["1.1.414"]
-
 [[tools."npm:vim-language-server"]]
 version = "2.3.1"
 aube = { path = "locks/npm-vim-language-server/2.3.1", digest = "sha256:c3e2bea9573e33bd71adc0554749afeea58c8c1aeb0e84f774089aecf9c44c96" }
@@ -977,6 +1030,12 @@ version = "9.19.1"
 backend = "pipx:ipython"
 specifiers = ["9.19.1"]
 uv = { path = "locks/pipx-ipython/9.19.1", digest = "sha256:a74dceb97f86f3ab05297b6aaffccf3fb386ed374f92c1a2e550c9631e299209" }
+
+[[tools."pipx:pyrefly"]]
+version = "1.5.2"
+backend = "pipx:pyrefly"
+specifiers = ["1.5.2"]
+uv = { path = "locks/pipx-pyrefly/1.5.2", digest = "sha256:f9b98c4c7da169d6c38e90bac3e7bb96e191beae284c05dc606b1294b8010f65" }
 
 [[tools.pnpm]]
 version = "12.8.1"

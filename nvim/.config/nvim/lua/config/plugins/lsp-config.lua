@@ -51,7 +51,7 @@ local function enable(server, opts)
 	vim.lsp.enable(server)
 end
 
-enable("pyright", {
+enable("pyrefly", {
 	filetypes = { "python" },
 })
 
@@ -142,11 +142,7 @@ enable("oxlint", {
 	root_dir = function(bufnr, on_dir)
 		local fname = vim.api.nvim_buf_get_name(bufnr)
 		local root, _ = find_project_config(vim.fs.dirname(fname))
-		on_dir(
-			root
-				or vim.fs.root(fname, { "package.json", ".git" })
-				or vim.fs.dirname(fname)
-		)
+		on_dir(root or vim.fs.root(fname, { "package.json", ".git" }) or vim.fs.dirname(fname))
 	end,
 	before_init = function(params, config)
 		local _, project_config = find_project_config(config.root_dir)

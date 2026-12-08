@@ -1,5 +1,5 @@
 # IPython injects get_config when it loads this file.
-c = get_config()  # type: ignore  # noqa: F821
+c = get_config()  # pyrefly: ignore[unknown-name]  # noqa: F821
 
 c.TerminalIPythonApp.display_banner = False
 c.InteractiveShell.autocall = 1
