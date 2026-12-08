@@ -1,0 +1,8 @@
+^/config\.seed\.toml$
+\.DS_Store
+__pycache__
+.*\.pyc
+\.git
+.*\.swp
+.*~
+\.#.*

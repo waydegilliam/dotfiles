@@ -149,6 +149,18 @@ install_git_repo() {
     git -C "$install_dir" checkout --detach "$commit"
 }
 
+cleanup_legacy_links() {
+  local default_codex_cfg="$HOME/.codex/default.config.toml"
+  if [[ -L "$default_codex_cfg" && "$(readlink "$default_codex_cfg")" == *"/codex/.codex/default.config.toml" ]]; then
+    if [[ "$STOW_DRY_RUN" == "1" ]]; then
+      echo "Would remove legacy symlink: $default_codex_cfg"
+    else
+      rm "$default_codex_cfg"
+      echo "Removed legacy symlink: $default_codex_cfg"
+    fi
+  fi
+}
+
 stow_dotfiles() (
   local pkg
   local stow_args=(--verbose --no-folding)
@@ -167,6 +179,8 @@ stow_dotfiles() (
   if [[ "$STOW_DRY_RUN" == "1" ]]; then
     stow_args+=(--simulate)
   fi
+
+  cleanup_legacy_links
 
   for pkg in "${DOTFILES[@]}"; do
     if [[ ! -d "$SCRIPT_DIR/$pkg" ]]; then
@@ -323,6 +337,9 @@ fi
 # Install Mise tools
 export MISE_CONFIG_FILE="$SCRIPT_DIR/mise/.config/mise/config.toml"
 MISE_JOBS=1 "$MISE_BIN" install
+
+# Seed/reconcile ~/.codex/config.toml from the repo seed without tracking it in git
+"$MISE_BIN" exec -- "$SCRIPT_DIR/scripts/.local/bin/codex-config.py"
 
 # Install gh CLI extensions, reinstalling gh-stack when it isn't the pinned version
 GH_STACK_VERSION="v0.2.1"

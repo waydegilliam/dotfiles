@@ -12,5 +12,5 @@ Keep the checkout in its final location, then run:
 ./setup.sh --stow-only  # Link dotfiles without installing tools
 ```
 
-Stow packages mirror paths under `~`: `fish/.config/fish` links to `~/.config/fish`.
-Stow individual packages, not the whole checkout (`stow -t "$HOME" .`).
+Stow packages mirror paths under `~`: `fish/.config/fish` links to `~/.config/fish`. Stow individual packages, not the
+whole checkout (`stow -t "$HOME" .`).
