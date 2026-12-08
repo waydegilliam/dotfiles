@@ -1,0 +1,8 @@
+{
+	"mcpServers": {
+		"perplexity-computer": {
+			"url": "https://www.perplexity.ai/rest/computer/mcp",
+			"description": "Perplexity Computer: a general-purpose agent for web research and multi-step tasks"
+		}
+	}
+}

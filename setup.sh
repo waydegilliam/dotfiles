@@ -36,6 +36,7 @@ DOTFILES_SERVER=(
   nvim
   oxfmt
   oxlint
+  pi
   pnpm
   prettier
   pyrefly
