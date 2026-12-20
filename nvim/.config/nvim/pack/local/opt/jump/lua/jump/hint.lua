@@ -401,10 +401,4 @@ function M.clear_render()
 	end
 end
 
---- Inspect the active render state (primarily for unit tests).
----@return RenderState?
-function M.get_render()
-	return active_render
-end
-
 return M

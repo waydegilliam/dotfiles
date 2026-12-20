@@ -69,9 +69,7 @@ end
 
 ---@param opts? JumpSetupOpts
 function M.hint_nodes(opts)
-	local resolved = setmetatable(vim.tbl_extend("force", {}, opts or {}), { __index = jump.opts })
-	---@cast resolved JumpOptions
-	jump.hint_with(M.nodes(), resolved)
+	jump.hint_with(M.nodes(), jump.resolve_opts(opts))
 end
 
 return M

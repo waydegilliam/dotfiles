@@ -5,14 +5,6 @@ local api = vim.api
 
 local M = {}
 
----@param opts? JumpSetupOpts
----@return JumpOptions
-local function resolve_opts(opts)
-	local merged = setmetatable(vim.tbl_extend("force", {}, opts or {}), { __index = jump.opts })
-	---@cast merged JumpOptions
-	return merged
-end
-
 --- Order two jump targets so the earlier buffer position is returned first.
 ---@param a JumpTarget
 ---@param b JumpTarget
@@ -68,7 +60,7 @@ end
 
 ---@param opts? JumpSetupOpts
 function M.yank_char1(opts)
-	local resolved = resolve_opts(opts)
+	local resolved = jump.resolve_opts(opts)
 	if resolved.multi_windows then
 		resolved.multi_windows = false
 		vim.notify("Cannot use yank across multiple windows", vim.log.levels.WARN)
@@ -99,7 +91,7 @@ end
 
 ---@param opts? JumpSetupOpts
 function M.paste_char1(opts)
-	local resolved = resolve_opts(opts)
+	local resolved = jump.resolve_opts(opts)
 	local c = jump.get_input_pattern("Paste 1 char: ", 1)
 	if not c or c == "" then
 		return

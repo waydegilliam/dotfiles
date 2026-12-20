@@ -31,12 +31,20 @@ function M.insert_highlights()
 	set(0, "JumpPreview", { link = "IncSearch", default = true })
 end
 
+--- Merge per-call options onto `M.opts` via metatable fallback.
+---@param opts? JumpSetupOpts
+---@return JumpOptions
+function M.resolve_opts(opts)
+	local merged = setmetatable(vim.tbl_extend("force", {}, opts or {}), { __index = M.opts })
+	---@cast merged JumpOptions
+	return merged
+end
+
 ---@param opts? JumpSetupOpts
 ---@param default_motion_mode? JumpMotionMode
 ---@return JumpOptions
 local function override_opts(opts, default_motion_mode)
-	local merged = setmetatable(vim.tbl_extend("force", {}, opts or {}), { __index = M.opts })
-	---@cast merged JumpOptions
+	local merged = M.resolve_opts(opts)
 	if merged.motion_mode == nil and default_motion_mode ~= nil then
 		merged.motion_mode = default_motion_mode
 	end
