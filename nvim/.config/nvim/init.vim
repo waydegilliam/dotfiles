@@ -104,9 +104,6 @@ set shell=/bin/bash\ -i
 " Colorscheme
 colorscheme github-light
 
-" Python venv
-let g:python3_host_prog = stdpath('config') . '/venv/bin/python'
-
 " FZF
 let g:fzf_vim = {}
 let g:fzf_vim.preview_window = []
