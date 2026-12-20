@@ -1,15 +1,20 @@
-" Install vim-plug
+" Install vim-plug (pinned commit)
 let data_dir = has('nvim') ? stdpath('data') . '/site' : '~/.vim'
+let s:plug_commit = '4c4e56b5f7384369927a075804b6a17de7644edd'
 if empty(glob(data_dir . '/autoload/plug.vim'))
-  silent execute '!curl -fLo '.data_dir.'/autoload/plug.vim --create-dirs  https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim'
+  silent execute '!curl -fsSLo ' . shellescape(data_dir . '/autoload/plug.vim') . ' --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/' . s:plug_commit . '/plug.vim'
   autocmd VimEnter * PlugInstall --sync | source $MYVIMRC
 endif
+
+" Leader must be set before plugin configs register <leader> mappings
+let mapleader = ' '
+let maplocalleader = ' '
 
 " Plugins
 call plug#begin()
 
 " Filetree
-Plug 'nvim-tree/nvim-tree.lua', {'commit': 'a2aaf8b430c11af36b869cf1c0ad2f7c8ceeaf2c'} 
+Plug 'nvim-tree/nvim-tree.lua', {'commit': 'a2aaf8b430c11af36b869cf1c0ad2f7c8ceeaf2c'}
 Plug 'nvim-tree/nvim-web-devicons', {'commit': '47103b80c38c59f7a1b5408c232b92bf5d018651'}
 
 " LSP
@@ -34,7 +39,8 @@ Plug 'dhruvasagar/vim-zoom', {'commit': '9f281ac7766c3931cb87698602eeb33a62660ae
 Plug 'christoomey/vim-tmux-navigator', {'commit': 'afb45a55b452b9238159047ce7c6e161bd4a9907'}
 Plug 'rmagatti/auto-session', {'commit': '02a5588f677970a9bc784115c62bef9e5855499b'}
 
-Plug 'junegunn/fzf', {'commit': '9a0705815cc690552ac5e2c0a6b51fd4ed3e831a', 'do': { -> fzf#install() }}
+" fzf binary is managed and lockfile-verified via mise
+Plug 'junegunn/fzf', {'commit': '9a0705815cc690552ac5e2c0a6b51fd4ed3e831a'}
 Plug 'junegunn/fzf.vim', {'commit': 'fe5f1fd45418c1a4d905f44a59357008058cc789'}
 
 Plug 'numToStr/Comment.nvim', {'commit': '5f01c1a89adafc52bf34e3bf690f80d9d726715d'}
@@ -111,9 +117,6 @@ let g:fzf_vim = {}
 let g:fzf_vim.preview_window = []
 
 " --- Keybinds ----------------------------------------------------------------
-let mapleader = ' '
-let maplocalleader = ' '
-
 " Source init.vim
 nnoremap <silent> <leader>r <cmd>source $MYVIMRC<cr>
 
