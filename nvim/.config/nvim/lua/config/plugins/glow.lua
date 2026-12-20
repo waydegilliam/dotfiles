@@ -4,7 +4,12 @@ if not ok then
 	return
 end
 
+local style = vim.env.GLAMOUR_STYLE
+if not style or style == "" then
+	style = vim.fs.joinpath(vim.env.HOME, ".config", "glow", "styles", "github-light.json")
+end
+
 glow.setup({
-	style = vim.fs.joinpath(vim.env.HOME, ".config", "glow", "styles", "github-light.json"),
+	style = style,
 	close_keys = { "q", "<leader>v" },
 })
