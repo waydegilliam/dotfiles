@@ -1,31 +1,40 @@
 [user]
 	name = waydegilliam
-    email = waydegilliam@gmail.com
+	email = waydegilliam@gmail.com
 
 [init]
-    defaultBranch = master
+	defaultBranch = master
 
 [alias]
-    root = rev-parse --show-toplevel
-    branch-clean = !git-branch-clean
+	root = rev-parse --show-toplevel
+	branch-clean = !git-branch-clean
 
 [core]
-    pager = delta
-    hooksPath = ~/.config/git/hooks
+	pager = delta
+	hooksPath = ~/.config/git/hooks
 
 [delta]
-    side-by-side = true
-    syntax-theme = GitHub
-    navigate = true
+	side-by-side = true
+	syntax-theme = GitHub
+	navigate = true
+
+[transfer]
+	fsckObjects = true
+
+[fetch]
+	fsckObjects = true
+
+[receive]
+	fsckObjects = true
 
 # Resolve gh through PATH on both macOS and Ubuntu.
 [credential "https://github.com"]
 	helper =
 	helper = !gh auth git-credential
+
 [credential "https://gist.github.com"]
 	helper =
 	helper = !gh auth git-credential
+
 [push]
 	autoSetupRemote = true
-[remote "origin"]
-	gh-resolved = base

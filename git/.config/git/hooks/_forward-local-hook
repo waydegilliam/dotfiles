@@ -1,0 +1,9 @@
+#!/bin/sh
+# Forward standard Git hooks to repo-local hooks when global core.hooksPath is active.
+set -eu
+
+hook_name="$(basename "$0")"
+local_hook="$(git rev-parse --git-common-dir)/hooks/$hook_name"
+if [ -x "$local_hook" ] && [ ! "$local_hook" -ef "$0" ]; then
+  exec "$local_hook" "$@"
+fi

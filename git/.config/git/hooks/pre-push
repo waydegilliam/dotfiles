@@ -8,22 +8,7 @@ url="$2"
 # Buffer stdin so pushed refs can be inspected and forwarded to a repo-local hook.
 refs="$(cat)"
 
-# Only set upstream tracking when pushing to a configured remote (not a raw URL).
-if [ -n "$refs" ] && git remote get-url "$remote" >/dev/null 2>&1; then
-  printf '%s\n' "$refs" | while read -r local_ref _local_sha remote_ref _remote_sha; do
-    case "$local_ref:$remote_ref" in
-      refs/heads/*:refs/heads/*)
-        branch="${local_ref#refs/heads/}"
-        if ! git config --get "branch.$branch.remote" >/dev/null 2>&1; then
-          git config "branch.$branch.remote" "$remote"
-          git config "branch.$branch.merge" "$remote_ref"
-        fi
-        ;;
-    esac
-  done
-fi
-
-# Chain to a repo-local pre-push hook if present and distinct from this script.
+# Chain to a repo-local pre-push hook first so rejected pushes do not mutate branch tracking.
 local_hook="$(git rev-parse --git-common-dir)/hooks/pre-push"
 if [ -x "$local_hook" ] && [ ! "$local_hook" -ef "$0" ]; then
   if [ -n "$refs" ]; then
@@ -31,4 +16,19 @@ if [ -x "$local_hook" ] && [ ! "$local_hook" -ef "$0" ]; then
   else
     "$local_hook" "$remote" "$url" </dev/null
   fi
+fi
+
+# Only set upstream tracking when pushing to a configured remote (not a raw URL).
+if [ -n "$refs" ] && git remote get-url -- "$remote" >/dev/null 2>&1; then
+  printf '%s\n' "$refs" | while read -r local_ref _local_sha remote_ref _remote_sha; do
+    case "$local_ref:$remote_ref" in
+      refs/heads/*:refs/heads/*)
+        branch="${local_ref#refs/heads/}"
+        if ! git config --get -- "branch.$branch.remote" >/dev/null 2>&1; then
+          git config -- "branch.$branch.remote" "$remote"
+          git config -- "branch.$branch.merge" "$remote_ref"
+        fi
+        ;;
+    esac
+  done
 fi
