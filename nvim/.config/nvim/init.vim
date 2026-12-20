@@ -56,6 +56,7 @@ packadd glow
 
 " Load configs
 lua require("config.autocmd")
+lua require("config.ui.statusline").setup()
 
 " Load plugin configs (preserve order)
 lua require("config.plugins.lsp-config")

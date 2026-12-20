@@ -11,9 +11,7 @@ local function reload_tabline_label(tabpage_handle)
 	-- Set tab label
 	local tablabel_name = vim.t[tabpage_handle].tablabel_name
 	if tablabel_name ~= nil then
-		tablabel = tablabel .. " " .. tablabel_name .. " "
-	-- elseif vim.fn.expand("%:t") == "" then
-	-- 	tablabel = tablabel .. " " .. vim.fn.expand("%:t") .. " "
+		tablabel = tablabel .. " " .. tostring(tablabel_name):gsub("%%", "%%%%") .. " "
 	else
 		tablabel = tablabel .. " [No Name] "
 	end

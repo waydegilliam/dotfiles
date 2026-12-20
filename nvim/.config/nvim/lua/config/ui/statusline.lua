@@ -2,10 +2,15 @@ local M = {}
 
 M.statusline_filetype_exclude = { "", "NvimTree", "help", "Trouble", "fzf", "glow" }
 
+local function escape_stl(str)
+	return (str:gsub("%%", "%%%%"))
+end
+
 local function align(alignment)
 	if alignment == "right" then
 		return "%="
 	end
+	return ""
 end
 
 local function get_branch()
@@ -17,7 +22,7 @@ local function get_branch()
 	return table.concat({
 		" %#StatuslineGitBranch#",
 		"  ",
-		git_info.head,
+		escape_stl(git_info.head),
 		" %#Statusline# ",
 	})
 end
@@ -25,46 +30,37 @@ end
 local function get_filename()
 	local fpath = vim.fn.fnamemodify(vim.fn.expand("%"), ":p:~")
 
-	return table.concat({ " ", fpath, "%m " })
+	return table.concat({ " ", escape_stl(fpath), "%m " })
 end
 
 local function get_diagnostics()
-	local count = {}
-	local severity = vim.diagnostic and vim.diagnostic.severity or nil
-	local levels = severity and {
-		errors = severity.ERROR,
-		warnings = severity.WARN,
-		info = severity.INFO,
-		hints = severity.HINT,
-	} or {}
+	local severity = vim.diagnostic.severity
+	local counts = {
+		errors = #vim.diagnostic.get(0, { severity = severity.ERROR }),
+		warnings = #vim.diagnostic.get(0, { severity = severity.WARN }),
+		hints = #vim.diagnostic.get(0, { severity = severity.HINT }),
+		info = #vim.diagnostic.get(0, { severity = severity.INFO }),
+	}
 
-	for k, level in pairs(levels) do
-		count[k] = vim.tbl_count(vim.diagnostic.get(0, { severity = level }))
+	local parts = {}
+	if counts.errors ~= 0 then
+		parts[#parts + 1] = " %#StatuslineDiagnosticError# " .. counts.errors
 	end
-
-	local errors = ""
-	local warnings = ""
-	local hints = ""
-	local info = ""
-
-	if count["errors"] ~= 0 then
-		errors = " %#StatuslineDiagnosticError# " .. count["errors"]
+	if counts.warnings ~= 0 then
+		parts[#parts + 1] = " %#StatuslineDiagnosticWarn# " .. counts.warnings
 	end
-	if count["warnings"] ~= 0 then
-		warnings = " %#StatuslineDiagnosticWarn# " .. count["warnings"]
+	if counts.hints ~= 0 then
+		parts[#parts + 1] = " %#StatuslineDiagnosticHint# " .. counts.hints
 	end
-	if count["hints"] ~= 0 then
-		hints = " %#StatuslineDiagnosticHint# " .. count["hints"]
-	end
-	if count["info"] ~= 0 then
-		info = " %#StatuslineDiagnosticInfo# " .. count["info"]
+	if counts.info ~= 0 then
+		parts[#parts + 1] = " %#StatuslineDiagnosticInfo# " .. counts.info
 	end
 
-	return " " .. errors .. warnings .. hints .. info .. "%#StatusLine# "
+	return " " .. table.concat(parts) .. "%#StatusLine# "
 end
 
 local function get_filetype()
-	return " " .. string.format(" %s ", vim.bo.filetype) .. " "
+	return " " .. string.format(" %s ", escape_stl(vim.bo.filetype)) .. " "
 end
 
 local function get_line_info()
@@ -80,61 +76,23 @@ local function get_zoomed_status()
 end
 
 local function get_lsp_status()
-	local buf_clients = {}
-	if vim.lsp and type(vim.lsp.get_clients) == "function" then
-		buf_clients = vim.lsp.get_clients({ bufnr = 0 })
-	elseif vim.lsp and type(vim.lsp.buf_get_clients) == "function" then
-		buf_clients = vim.lsp.buf_get_clients(0)
-	end
-	if next(buf_clients) == nil then
+	local buf_clients = vim.lsp.get_clients({ bufnr = 0 })
+	if #buf_clients == 0 then
 		return ""
 	end
 
 	local buf_client_names = {}
-	for _, client in pairs(buf_clients) do
-		if client.name ~= "null-ls" then
-			table.insert(buf_client_names, client.name)
-		end
+	for _, client in ipairs(buf_clients) do
+		buf_client_names[#buf_client_names + 1] = escape_stl(client.name)
 	end
 
 	return "[" .. table.concat(buf_client_names, ", ") .. "]"
 end
 
 local function get_lsp_progress()
-	if not vim.lsp then
-		return ""
-	end
-
-	-- Prefer the built-in status function when available
-	if type(vim.lsp.status) == "function" then
-		local s = vim.lsp.status()
-		if s and s ~= "" then
-			return " " .. s .. " "
-		end
-	end
-
-	-- Fallback to progress messages API when present
-	local util = vim.lsp.util
-	if util and type(util.get_progress_messages) == "function" then
-		local messages = util.get_progress_messages()
-		if #messages == 0 then
-			return ""
-		end
-
-		local status = {}
-		for _, msg in pairs(messages) do
-			local title = ""
-			if msg.title then
-				title = msg.title
-			end
-			table.insert(status, (msg.percentage or 0) .. "%% " .. title)
-		end
-
-		local spinners = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
-		local ms = vim.loop.hrtime() / 1000000
-		local frame = math.floor(ms / 120) % #spinners
-
-		return table.concat(status, "  ") .. " " .. spinners[frame + 1]
+	local s = vim.lsp.status()
+	if s and s ~= "" then
+		return " " .. escape_stl(s) .. " "
 	end
 
 	return ""
@@ -161,7 +119,7 @@ Statusline.setup = function()
 end
 
 M.setup = function()
-	vim.api.nvim_exec("setlocal statusline=%!v:lua.Statusline.setup()", true)
+	vim.o.statusline = "%!v:lua.Statusline.setup()"
 end
 
 return M
