@@ -1,19 +1,13 @@
--- Diagnostic signs
-
-local signs = {
-	{ name = "DiagnosticSignError", text = "" },
-	{ name = "DiagnosticSignWarn", text = "" },
-	{ name = "DiagnosticSignHint", text = "" },
-	{ name = "DiagnosticSignInfo", text = "" },
-}
-for _, sign in ipairs(signs) do
-	vim.fn.sign_define(sign.name, { texthl = sign.name, text = sign.text, numhl = "" })
-end
-
+-- Diagnostics (Neovim 0.10+ declarative sign config)
 vim.diagnostic.config({
 	virtual_text = true,
 	signs = {
-		active = signs,
+		text = {
+			[vim.diagnostic.severity.ERROR] = "",
+			[vim.diagnostic.severity.WARN] = "",
+			[vim.diagnostic.severity.HINT] = "",
+			[vim.diagnostic.severity.INFO] = "",
+		},
 	},
 	severity_sort = true,
 	float = {
@@ -21,24 +15,7 @@ vim.diagnostic.config({
 	},
 })
 
--- Capabilities
-
--- Used for UFO
-local capabilities = vim.lsp.protocol.make_client_capabilities()
-capabilities.textDocument.foldingRange = {
-	dynamicRegistration = false,
-	lineFoldingOnly = true,
-}
-
--- Used for CMP?
-capabilities.textDocument.completion.completionItem.snippetSupport = true
-
 -- LSP config
-
-vim.lsp.config("*", {
-	capabilities = capabilities,
-})
-
 local function enable(server, opts)
 	if opts then
 		vim.lsp.config(server, opts)
@@ -61,16 +38,29 @@ enable("vimls", {
 
 enable("lua_ls", {
 	filetypes = { "lua" },
+	on_init = function(client)
+		local root = client.workspace_folders and client.workspace_folders[1] and client.workspace_folders[1].name
+		if
+			root
+			and (
+				vim.uv.fs_stat(vim.fs.joinpath(root, ".luarc.json"))
+				or vim.uv.fs_stat(vim.fs.joinpath(root, ".luarc.jsonc"))
+			)
+		then
+			return
+		end
+		client.config.settings.Lua = vim.tbl_deep_extend("force", client.config.settings.Lua or {}, {
+			runtime = { version = "LuaJIT" },
+			workspace = {
+				checkThirdParty = false,
+				library = { vim.env.VIMRUNTIME },
+			},
+		})
+	end,
 	settings = {
 		Lua = {
-			runtime = {
-				version = "LuaJIT",
-			},
 			diagnostics = {
 				globals = { "vim" },
-			},
-			workspace = {
-				library = vim.api.nvim_get_runtime_file("", true),
 			},
 			telemetry = {
 				enable = false,

@@ -154,11 +154,7 @@ onoremap F <cmd>JumpLine<cr>
 
 " FZF
 nnoremap <leader>ff <cmd>Files<cr>
-nnoremap <leader>fg <cmd>Rg<cr> 
-
-" " Show LSP info
-" nnoremap gd <cmd>lua vim.lsp.buf.definition()<cr>
-" nnoremap gh <cmd>lua vim.lsp.buf.hover()<cr>
+nnoremap <leader>fg <cmd>Rg<cr>
 
 " Slime
 nnoremap <leader>s <plug>SlimeSendCell
