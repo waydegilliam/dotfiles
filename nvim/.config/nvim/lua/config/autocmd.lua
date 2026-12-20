@@ -42,17 +42,7 @@ vim.api.nvim_create_augroup("HighlightYank", { clear = true })
 vim.api.nvim_create_autocmd({ "TextYankPost" }, {
 	group = "HighlightYank",
 	callback = function()
-		vim.highlight.on_yank({ higroup = "IncSearch", timeout = 200 })
-	end,
-})
-
--- Set tmux filetype for all tmux conf files
-vim.api.nvim_create_augroup("TmuxConf", { clear = true })
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-	group = "TmuxConf",
-	pattern = "*/.config/tmux/conf/*.conf",
-	callback = function()
-		vim.bo.filetype = "tmux"
+		vim.hl.on_yank({ higroup = "IncSearch", timeout = 200 })
 	end,
 })
 
@@ -65,32 +55,19 @@ vim.api.nvim_create_autocmd({ "TabEnter" }, {
 	end,
 })
 
--- Set sh filetype for all .env files
-vim.api.nvim_create_augroup("EnvFiletype", { clear = true })
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-	group = "EnvFiletype",
-	pattern = { "*.env", ".env.*" },
-	callback = function()
-		vim.bo.filetype = "sh"
-	end,
-})
-
--- Set json filetype for all .geojson files
-vim.api.nvim_create_augroup("GeojsonFiletype", { clear = true })
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-	group = "GeojsonFiletype",
-	pattern = { "*.geojson" },
-	callback = function()
-		vim.bo.filetype = "json"
-	end,
-})
-
--- Set pkl filetype for Pkl config and project files
-vim.api.nvim_create_augroup("PklFiletype", { clear = true })
-vim.api.nvim_create_autocmd({ "BufRead", "BufNewFile" }, {
-	group = "PklFiletype",
-	pattern = { "*.pkl", "*.pcf", "PklProject" },
-	callback = function()
-		vim.bo.filetype = "pkl"
-	end,
+-- Declarative filetype detection
+vim.filetype.add({
+	extension = {
+		env = "sh",
+		geojson = "json",
+		pkl = "pkl",
+		pcf = "pkl",
+	},
+	filename = {
+		PklProject = "pkl",
+	},
+	pattern = {
+		["%.env%..*"] = "sh",
+		[".*/%.config/tmux/.*%.conf"] = "tmux",
+	},
 })
