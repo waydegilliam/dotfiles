@@ -1,8 +1,8 @@
 approval_policy = "on-request"
-approvals_reviewer = "user"
+approvals_reviewer = "auto_review"
 check_for_update_on_startup = false
-model = "gpt-6-astra"
-model_reasoning_effort = "xhigh"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "persistent"
 personality = "pragmatic"
 plan_mode_reasoning_effort = "xhigh"
 sandbox_mode = "workspace-write"
