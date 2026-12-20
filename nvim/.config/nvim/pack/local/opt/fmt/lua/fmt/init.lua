@@ -10,7 +10,6 @@ local api = vim.api
 ---@field cmd string Executable name
 ---@field args? string[]|fun(ctx: FmtContext): string[] Arguments; the literal "$FILENAME" is replaced with the buffer path
 ---@field cwd? fun(ctx: FmtContext): string? Working directory (defaults to the buffer's directory)
----@field node? boolean Prefer `node_modules/.bin/<cmd>` from the buffer's ancestors over PATH
 
 --- A step is either the name of a formatter, or a function that edits the buffer directly.
 ---@alias FmtStep string|fun(bufnr: integer)
@@ -53,7 +52,7 @@ local defaults = {
 				"-",
 			},
 		},
-		oxfmt = { cmd = "oxfmt", args = { "--stdin-filepath", "$FILENAME" }, node = true },
+		oxfmt = { cmd = "oxfmt", args = { "--stdin-filepath", "$FILENAME" } },
 		fish_indent = { cmd = "fish_indent" },
 	},
 	lsp_fallback = true,
@@ -86,19 +85,10 @@ function M.setup(opts)
 	M.opts = vim.tbl_deep_extend("force", vim.deepcopy(defaults), opts or {})
 end
 
---- Find the executable for a formatter, preferring project-local node_modules when requested.
+--- Find the executable for a formatter on PATH (never executes untrusted repo `node_modules/.bin`).
 ---@param formatter FmtFormatter
----@param ctx FmtContext
 ---@return string?
-function M.resolve(formatter, ctx)
-	if formatter.node then
-		for dir in vim.fs.parents(ctx.filename) do
-			local bin = vim.fs.joinpath(dir, "node_modules", ".bin", formatter.cmd)
-			if vim.fn.executable(bin) == 1 then
-				return bin
-			end
-		end
-	end
+function M.resolve(formatter)
 	local bin = vim.fn.exepath(formatter.cmd)
 	return bin ~= "" and bin or nil
 end
@@ -107,12 +97,13 @@ end
 ---@param ctx FmtContext
 ---@return string[]
 local function build_args(formatter, ctx)
-	if type(formatter.args) == "function" then
-		return formatter.args(ctx)
+	local args = formatter.args
+	if type(args) == "function" then
+		return args(ctx)
 	end
 	return vim.tbl_map(function(arg)
 		return arg == "$FILENAME" and ctx.filename or arg
-	end, formatter.args or {})
+	end, args or {})
 end
 
 --- Run a formatter with `input` on stdin.
@@ -123,7 +114,7 @@ end
 ---@return string? err
 ---@return boolean? missing True when the executable could not be found
 local function run(formatter, ctx, input)
-	local bin = M.resolve(formatter, ctx)
+	local bin = M.resolve(formatter)
 	if not bin then
 		return nil, "executable not found: " .. formatter.cmd, true
 	end
@@ -180,30 +171,36 @@ end
 --- Run the configured steps for a buffer.
 ---@param bufnr? integer
 function M.format(bufnr)
-	bufnr = (bufnr == nil or bufnr == 0) and api.nvim_get_current_buf() or bufnr
-	if not vim.bo[bufnr].modifiable then
+	local target_buf = bufnr
+	if target_buf == nil or target_buf == 0 then
+		target_buf = api.nvim_get_current_buf()
+	end
+	if not vim.bo[target_buf].modifiable then
 		return
 	end
 
-	local filename = api.nvim_buf_get_name(bufnr)
+	local filename = api.nvim_buf_get_name(target_buf)
 	if filename == "" then
 		return
 	end
 
-	local steps = M.opts.formatters_by_ft[vim.bo[bufnr].filetype]
+	local steps = M.opts.formatters_by_ft[vim.bo[target_buf].filetype]
 	if not steps then
-		if M.opts.lsp_fallback and #vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/formatting" }) > 0 then
-			vim.lsp.buf.format({ bufnr = bufnr, timeout_ms = M.opts.timeout_ms })
+		if
+			M.opts.lsp_fallback
+			and #vim.lsp.get_clients({ bufnr = target_buf, method = "textDocument/formatting" }) > 0
+		then
+			vim.lsp.buf.format({ bufnr = target_buf, timeout_ms = M.opts.timeout_ms })
 		end
 		return
 	end
 
 	---@type FmtContext
-	local ctx = { bufnr = bufnr, filename = filename, dirname = vim.fs.dirname(filename) }
+	local ctx = { bufnr = target_buf, filename = filename, dirname = vim.fs.dirname(filename) }
 
 	for _, step in ipairs(steps) do
 		if type(step) == "function" then
-			local ok, err = pcall(step, bufnr)
+			local ok, err = pcall(step, target_buf)
 			if not ok then
 				notify(tostring(err), vim.log.levels.ERROR)
 			end
@@ -212,10 +209,10 @@ function M.format(bufnr)
 			if not formatter then
 				warn_once("unknown formatter: " .. step)
 			else
-				local lines = api.nvim_buf_get_lines(bufnr, 0, -1, false)
+				local lines = api.nvim_buf_get_lines(target_buf, 0, -1, false)
 				local output, err, missing = run(formatter, ctx, table.concat(lines, "\n") .. "\n")
 				if output then
-					M.apply(bufnr, lines, output)
+					M.apply(target_buf, lines, output)
 				elseif missing then
 					warn_once(step .. ": " .. err)
 				else

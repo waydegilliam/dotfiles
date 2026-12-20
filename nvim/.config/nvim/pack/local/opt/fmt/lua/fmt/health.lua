@@ -10,10 +10,6 @@ function M.check()
 		vim.health.warn("Format on save is disabled globally (:FormatEnable to re-enable)")
 	end
 
-	-- Resolve relative to the working directory so project-local node_modules are found.
-	local cwd = vim.fn.getcwd()
-	local ctx = { bufnr = 0, filename = vim.fs.joinpath(cwd, "_"), dirname = cwd }
-
 	local used = {}
 	for _, steps in pairs(fmt.opts.formatters_by_ft) do
 		for _, step in ipairs(steps) do
@@ -28,7 +24,7 @@ function M.check()
 		if not formatter then
 			vim.health.error(name .. ": no formatter definition")
 		else
-			local bin = fmt.resolve(formatter, ctx)
+			local bin = fmt.resolve(formatter)
 			if bin then
 				vim.health.ok(string.format("%s: %s", name, bin))
 			else

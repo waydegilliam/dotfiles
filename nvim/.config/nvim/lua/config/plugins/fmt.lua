@@ -4,7 +4,15 @@ if not ok then
 	return
 end
 
-local oxfmt_project_configs = { ".oxfmtrc.json", ".oxfmtrc.jsonc", "oxfmt.config.ts" }
+local oxc = require("config.oxc")
+
+-- Data-only JSON/JSONC project configs (avoids executing untrusted oxfmt.config.ts/.js)
+local oxfmt_project_configs = {
+	".oxfmtrc.json",
+	".oxfmtrc.jsonc",
+	".config/oxfmt/config.json",
+	".config/oxfmt/config.jsonc",
+}
 local oxfmt_global_config = vim.fs.joinpath(vim.env.HOME, ".config", "oxfmt", "config.json")
 
 -- Apply oxlint's safe fixes (via its language server) before formatting
@@ -14,19 +22,22 @@ local js = { oxlint_fix, "oxfmt" }
 
 fmt.setup({
 	formatters = {
-		-- Use the project's oxfmt config if there is one, otherwise the global one
+		-- Use the project's data-only oxfmt config if present, otherwise the global one
 		oxfmt = {
 			cmd = "oxfmt",
-			node = true,
 			args = function(ctx)
 				local args = { "--stdin-filepath", ctx.filename }
-				if not vim.fs.root(ctx.filename, oxfmt_project_configs) and vim.uv.fs_stat(oxfmt_global_config) then
+				local _, project_config = oxc.find_project_config(ctx.dirname, oxfmt_project_configs)
+				if project_config then
+					vim.list_extend(args, { "--config", project_config })
+				elseif vim.uv.fs_stat(oxfmt_global_config) then
 					vim.list_extend(args, { "--config", oxfmt_global_config })
 				end
 				return args
 			end,
 			cwd = function(ctx)
-				return vim.fs.root(ctx.filename, oxfmt_project_configs) or ctx.dirname
+				local root = oxc.find_project_config(ctx.dirname, oxfmt_project_configs)
+				return root or ctx.dirname
 			end,
 		},
 	},
