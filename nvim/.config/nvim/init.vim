@@ -33,8 +33,6 @@ Plug 'maxmellon/vim-jsx-pretty', {'commit': '6989f1663cc03d7da72b5ef1c03f87e6ddb
 Plug 'lewis6991/gitsigns.nvim', {'commit': 'c0862d382a35b7b45757d8d151a6a634c09bf3ce'}
 Plug 'windwp/nvim-autopairs', {'commit': '3172f40c16563db871a58f20d205c710ad782311'}
 Plug 'jpalardy/vim-slime', {'commit': '375999b91aa9bd227350140d4aedc6d2ff8554ac'}
-" Plug 'kevinhwang91/nvim-ufo', {'commit': 'a346e88c776a7089291c883705c5cd8a6ce67558'}
-" Plug 'kevinhwang91/promise-async', {'commit': '70b09063cdf029079b25c7925e4494e7416ee995'}
 Plug 'dhruvasagar/vim-zoom', {'commit': '9f281ac7766c3931cb87698602eeb33a62660ae2'}
 Plug 'christoomey/vim-tmux-navigator', {'commit': 'afb45a55b452b9238159047ce7c6e161bd4a9907'}
 Plug 'rmagatti/auto-session', {'commit': '02a5588f677970a9bc784115c62bef9e5855499b'}
@@ -43,7 +41,6 @@ Plug 'rmagatti/auto-session', {'commit': '02a5588f677970a9bc784115c62bef9e585549
 Plug 'junegunn/fzf', {'commit': '9a0705815cc690552ac5e2c0a6b51fd4ed3e831a'}
 Plug 'junegunn/fzf.vim', {'commit': 'fe5f1fd45418c1a4d905f44a59357008058cc789'}
 
-Plug 'numToStr/Comment.nvim', {'commit': '5f01c1a89adafc52bf34e3bf690f80d9d726715d'}
 Plug 'ruanyl/vim-gh-line', {'commit': '731751fdfa4f64a061dbc7088cb7b2f12e828ad'}
 
 Plug 'vim-scripts/AutoComplPop', {'commit': '0b075cf5e6ef05584ef6377e116e8d0fe1f8f788'}
@@ -64,13 +61,10 @@ lua require("config.autocmd")
 lua require("config.plugins.lsp-config")
 lua require("config.plugins.fmt")
 lua require("config.plugins.glow")
-" lua require("config.plugins.ufo")
 lua require("config.plugins.nvim-tree")
 lua require("config.plugins.gitsigns")
-" lua require("config.plugins.cmp")
 lua require("config.plugins.treesitter")
 lua require("config.plugins.autopairs")
-lua require("config.plugins.comment")
 
 " Options
 set clipboard=unnamedplus
@@ -192,13 +186,6 @@ nnoremap T <c-w>T
 
 " Zoom window
 nnoremap <leader>m <plug>(zoom-toggle)
-
-" Comment stuff
-nnoremap gc <Plug>(comment_toggle_linewise_current)
-vnoremap gc <Plug>(comment_toggle_linewise_visual)
-
-" " Toggle Zen Mode
-" nnoremap <leader>z <cmd>ZenMode<cr>
 
 " Tab page controls
 nnoremap <leader>n <cmd>tabnext<cr>
