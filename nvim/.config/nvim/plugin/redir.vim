@@ -1,19 +1,17 @@
 function! Redir(cmd, rng, start, end)
-	for win in range(1, winnr('$'))
+	for win in range(winnr('$'), 1, -1)
 		if getwinvar(win, 'scratch')
-			execute win . 'windo close'
+			call nvim_win_close(win_getid(win), v:true)
 		endif
 	endfor
 	if a:cmd =~ '^!'
-		let cmd = a:cmd =~' %'
+		let cmd = a:cmd =~ ' %'
 			\ ? matchstr(substitute(a:cmd, ' %', ' ' . shellescape(escape(expand('%:p'), '\')), ''), '^!\zs.*')
 			\ : matchstr(a:cmd, '^!\zs.*')
 		if a:rng == 0
 			let output = systemlist(cmd)
 		else
-			let joined_lines = join(getline(a:start, a:end), '\n')
-			let cleaned_lines = substitute(shellescape(joined_lines), "'\\\\''", "\\\\'", 'g')
-			let output = systemlist(cmd . " <<< $" . cleaned_lines)
+			let output = systemlist(cmd, getline(a:start, a:end))
 		endif
 	else
 		redir => output
@@ -27,10 +25,4 @@ function! Redir(cmd, rng, start, end)
 	call setline(1, output)
 endfunction
 
-" This command definition includes -bar, so that it is possible to "chain" Vim commands.
-" Side effect: double quotes can't be used in external commands
-command! -nargs=1 -complete=command -bar -range Redir silent call Redir(<q-args>, <range>, <line1>, <line2>)
-
-" This command definition doesn't include -bar, so that it is possible to use double quotes in external commands.
-" Side effect: Vim commands can't be "chained".
 command! -nargs=1 -complete=command -range Redir silent call Redir(<q-args>, <range>, <line1>, <line2>)
