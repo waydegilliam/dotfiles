@@ -1,13 +1,15 @@
-OXFMT_ARGS := --config prettier/.prettierrc.json . '!**/*.toml'
-TAPLO_ARGS = --package=@taplo/cli --call \
-	'git ls-files -z --cached --others --exclude-standard -- "*.toml" | xargs -0 taplo format --option column_width=120 $(1)'
+OXFMT_ARGS := --config oxfmt/.config/oxfmt/config.json . '!**/*.toml' '!mise/.config/mise/locks/**'
+TAPLO_ARGS = git ls-files -z --cached --others --exclude-standard -- '*.toml' | xargs -0 taplo format --option column_width=120 $(1)
+STYLUA_ARGS := --config-path stylua/.config/stylua/stylua.toml nvim rex
 
 .PHONY: lint format
 
 lint:
-	npx --yes oxfmt $(OXFMT_ARGS) --check >/dev/null 2>&1
-	npx --yes $(call TAPLO_ARGS,--check) >/dev/null 2>&1
+	oxfmt $(OXFMT_ARGS) --check
+	$(call TAPLO_ARGS,--check)
+	stylua $(STYLUA_ARGS) --check
 
 format:
-	npx --yes oxfmt $(OXFMT_ARGS) --write >/dev/null 2>&1
-	npx --yes $(call TAPLO_ARGS) >/dev/null 2>&1
+	oxfmt $(OXFMT_ARGS) --write
+	$(call TAPLO_ARGS,)
+	stylua $(STYLUA_ARGS)

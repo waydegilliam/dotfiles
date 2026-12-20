@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -euo pipefail
+
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 STOW_ONLY=0
@@ -22,6 +24,7 @@ DOTFILES_SERVER=(
   agents
   bash
   bat
+  bun
   claude
   codex
   eza
@@ -45,14 +48,13 @@ DOTFILES_SERVER=(
   scripts
   stylua
   tmux
+  uv
+  yarn
 )
 
-DOTFILES_DESKTOP=(
+DOTFILES_MACOS=(
   code
   cursor
-  ghostty
-  hex
-  vimium
 )
 
 DOTFILES_LINUX=(
@@ -145,20 +147,35 @@ install_git_repo() {
 
   [[ -e "$install_dir" ]] && return
 
-  git clone --no-checkout "$repo_url" "$install_dir" &&
-    git -C "$install_dir" checkout --detach "$commit"
+  if ! { git clone --no-checkout "$repo_url" "$install_dir" &&
+    git -C "$install_dir" checkout --detach "$commit"; }; then
+    rm -rf "$install_dir"
+    return 1
+  fi
 }
 
 cleanup_legacy_links() {
-  local default_codex_cfg="$HOME/.codex/default.config.toml"
-  if [[ -L "$default_codex_cfg" && "$(readlink "$default_codex_cfg")" == *"/codex/.codex/default.config.toml" ]]; then
-    if [[ "$STOW_DRY_RUN" == "1" ]]; then
-      echo "Would remove legacy symlink: $default_codex_cfg"
-    else
-      rm "$default_codex_cfg"
-      echo "Removed legacy symlink: $default_codex_cfg"
+  local entry link_path target_suffix
+  local legacy_links=(
+    "$HOME/.codex/default.config.toml|/codex/.codex/default.config.toml"
+    "$HOME/.config/ghostty/config|/ghostty/.config/ghostty/config"
+    "$HOME/.local/bin/codex-config.py|/scripts/.local/bin/codex-config.py"
+    "$HOME/Library/Application Support/hex/settings.json|/hex/Library/Application Support/hex/settings.json"
+    "$HOME/vimium-options.json|/vimium/vimium-options.json"
+  )
+
+  for entry in "${legacy_links[@]}"; do
+    link_path="${entry%%|*}"
+    target_suffix="${entry#*|}"
+    if [[ -L "$link_path" && "$(readlink "$link_path")" == *"$target_suffix" ]]; then
+      if [[ "$STOW_DRY_RUN" == "1" ]]; then
+        echo "Would remove legacy symlink: $link_path"
+      else
+        rm "$link_path"
+        echo "Removed legacy symlink: $link_path"
+      fi
     fi
-  fi
+  done
 }
 
 stow_dotfiles() (
@@ -202,8 +219,8 @@ stow_dotfiles() (
 )
 
 DOTFILES=("${DOTFILES_SERVER[@]}")
-if is_desktop; then
-  DOTFILES+=("${DOTFILES_DESKTOP[@]}")
+if is_macos; then
+  DOTFILES+=("${DOTFILES_MACOS[@]}")
 fi
 
 if is_linux; then
@@ -296,7 +313,11 @@ install_git_repo \
 
 # Install Mise
 if ! command -v mise &> /dev/null; then
-  curl -fsSL https://mise.run | sh
+  if is_macos && command -v brew &> /dev/null; then
+    brew install --quiet mise
+  else
+    curl -fsSL https://mise.run | sh
+  fi
 fi
 
 # Get mise executable path 
@@ -336,15 +357,20 @@ fi
 
 # Install Mise tools
 export MISE_CONFIG_FILE="$SCRIPT_DIR/mise/.config/mise/config.toml"
-MISE_JOBS=1 "$MISE_BIN" install
+MISE_JOBS=1 "$MISE_BIN" install --locked
 
 # Seed/reconcile ~/.codex/config.toml from the repo seed without tracking it in git
-"$MISE_BIN" exec -- "$SCRIPT_DIR/scripts/.local/bin/codex-config.py"
+"$MISE_BIN" exec -- "$SCRIPT_DIR/scripts/.local/bin/codex-config" --no-diff
+
+# Seed/reconcile Hex settings on macOS without tracking secrets or UI state in git
+if is_macos; then
+  "$MISE_BIN" exec -- "$SCRIPT_DIR/scripts/.local/bin/hex-config" --no-diff
+fi
 
 # Install gh CLI extensions, reinstalling gh-stack when it isn't the pinned version
 GH_STACK_VERSION="v0.2.1"
 if ! "$MISE_BIN" exec -- gh extension list | grep -q "github/gh-stack[[:space:]]*$GH_STACK_VERSION"; then
-  "$MISE_BIN" exec -- gh extension remove gh-stack 2> /dev/null
+  "$MISE_BIN" exec -- gh extension remove gh-stack 2> /dev/null || true
   "$MISE_BIN" exec -- gh extension install github/gh-stack --pin "$GH_STACK_VERSION"
 fi
 
@@ -363,13 +389,31 @@ fi
 
 # Configure Fish shell
 if command -v fish &> /dev/null; then
-  fish -c "type -q fisher; or curl -sL https://git.io/fisher | source && fisher install jorgebucaran/fisher"
+  FISHER_COMMIT="791da644d33d392216f6b1a9b5fc1e470db6d7f2"
   fish_plugins=(
-    jorgebucaran/fisher
-    jethrokuan/z
-    patrickf1/fzf.fish
+    "jorgebucaran/fisher@${FISHER_COMMIT}"
+    "jethrokuan/z@26a50962bc68f5cb60fc488ee008b3d4d5be75f4"
+    "patrickf1/fzf.fish@6a6136998879dcc1f29a405dfdd6b92c5f229c39"
   )
-  fish -c "fisher install ${fish_plugins[*]}"
+  if ! fish -c "type -q fisher"; then
+    fisher_tmp="$(mktemp -d)"
+    trap 'rm -rf "$fisher_tmp"' EXIT
+    git clone --no-checkout https://github.com/jorgebucaran/fisher.git "$fisher_tmp/fisher"
+    git -C "$fisher_tmp/fisher" checkout --detach "$FISHER_COMMIT"
+    fish -c 'source $argv[1]/functions/fisher.fish && fisher install $argv[2]' \
+      "$fisher_tmp/fisher" "jorgebucaran/fisher@${FISHER_COMMIT}"
+    rm -rf "$fisher_tmp"
+    trap - EXIT
+  fi
+  fish -c '
+    set -l desired (printf "%s\n" $argv | string lower | sort | string collect)
+    set -l current (fisher list | string lower | sort | string collect)
+    if test "$desired" != "$current"
+      mkdir -p "$__fish_config_dir"
+      printf "%s\n" $argv > "$__fish_config_dir/fish_plugins"
+      fisher update
+    end
+  ' "${fish_plugins[@]}"
   fish -c "fish_vi_key_bindings"
   fish -c '
     if type -q tailscale

@@ -10,8 +10,6 @@ __pycache__/
 # GitHub CLI login credentials
 gh/.config/gh/hosts.yml
 
-ghostty/.config/ghostty/*.bak
-
 claude/.claude/*
 !claude/.claude/skills
 !claude/.claude/settings.json
