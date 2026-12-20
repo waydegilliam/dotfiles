@@ -23,10 +23,6 @@ function M.check()
 		)
 	)
 	vim.health.ok(string.format("Auto-yank integration mode: %s", osc52.mode))
-
-	if env.is_tmux and osc52.opts.tmux_passthrough then
-		vim.health.info("tmux DCS passthrough enabled (requires `set -g allow-passthrough on` in tmux.conf)")
-	end
 end
 
 return M
